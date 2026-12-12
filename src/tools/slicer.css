@@ -1,0 +1,38 @@
+.slicer-fit {
+  position: absolute;
+  inset: clamp(14px, 2.2vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.slicer-sheet { position: relative; }
+.slicer-sheet canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.slicer-sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; overflow: visible; }
+
+.slicer-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  container-type: inline-size;
+}
+.slicer-frame {
+  width: 112px; height: 112px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.slicer-frame canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.slicer-transport { display: flex; flex-direction: column; gap: 10px; }
+.slicer-save { margin-left: auto; }
+.slicer-export .btn { padding: 0 6px; gap: 6px; }
+@container (max-width: 385px) {
+  .slicer-frame { width: 80px; height: 80px; }
+  .slicer-save.btn { width: 40px; font-size: 0; padding: 0; gap: 0; }
+}
+@container (max-width: 299px) {
+  .slicer-frame { width: 62px; height: 62px; }
+  .slicer-transport .btn.icon-only { width: 32px; min-height: 36px; }
+}

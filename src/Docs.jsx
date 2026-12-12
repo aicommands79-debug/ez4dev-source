@@ -1,0 +1,90 @@
+import { Link } from 'react-router-dom'
+import { Plus } from 'lucide-react'
+import { guides } from './guides.js'
+import './docs.css'
+
+export function Guide({ tool, lang }) {
+  const tr = lang === 'tr'
+  const guide = guides[tool.slug]?.[lang]
+  if (!guide) return null
+  return <article className="guide">
+    <div className="instructions">
+      <h2>{tr ? 'Nasıl kullanılır?' : 'How to use'}</h2>
+      <ol>
+        {guide.steps.map((step, i) => <li key={i}>
+          <span aria-hidden="true" className="micro text-brand">{String(i+1).padStart(2,'0')}</span>
+          <p>{step}</p>
+        </li>)}
+      </ol>
+    </div>
+    <section className="shortcuts">
+      <h2>{tr ? 'Kısayollar' : 'Shortcuts'}</h2>
+      <dl>
+        {guide.keys.map(([keys, action]) => <div key={keys}>
+          <dt><kbd>{keys}</kbd></dt><dd>{action}</dd>
+        </div>)}
+      </dl>
+    </section>
+    <section className="questions">
+      <h2>{tr ? 'Sık sorulan sorular' : 'FAQ'}</h2>
+      {guide.faq.map(([question, answer], i) => <details key={i}>
+        <summary>{question}<Plus size={17}/></summary>
+        <p>{answer}</p>
+      </details>)}
+    </section>
+  </article>
+}
+
+function About({tr}) {
+  return tr ? <>
+    <h1>ez4dev hakkında</h1>
+    <p>ez4dev, oyun ve web geliştiricilerinin sık yaptığı küçük işler için ücretsiz tarayıcı araçları sunar. Hesap açmanız veya bir program kurmanız gerekmez.</p>
+    <h2>Oyun görselleri ve sesleri</h2>
+    <p>Bir <Link to="/tool/sprite-slicer">sprite sayfasını karelere ayırın</Link>, <Link to="/tool/pixel-art-scaler">piksel çizimini büyütün</Link> veya <Link to="/tool/tile-tester">dokunun birleşimlerini inceleyin</Link>. Ses için <Link to="/tool/retro-sfx">8 bit efekt üreticisini</Link> açıp kendi WAV dosyanızı oluşturun.</p>
+    <h2>Veri ve renk</h2>
+    <p><Link to="/tool/json-base64">JSON ve Base64 aracı</Link> metin verilerini düzenler ve dönüştürür. <Link to="/tool/color-palette">Renk aracı</Link> bir görselden HEX ve RGB değerlerini çıkarır, seçili iki renk arasındaki kontrastı hesaplar.</p>
+    <h2>Yerel çalışma</h2>
+    <p>Araçlar dosyalarınızı ve metinlerinizi kendi tarayıcınızda işler. Ayrıntılar için <Link to="/privacy">gizlilik sayfasına</Link> bakın.</p>
+  </> : <>
+    <h1>About ez4dev</h1>
+    <p>ez4dev is a collection of free browser tools for everyday game and web development. Open a tool and try the sample, or start with your own files. No account or installation is required.</p>
+    <h2>Game art and sound</h2>
+    <p><Link to="/tool/sprite-slicer">Slice a sprite sheet</Link>, <Link to="/tool/pixel-art-scaler">enlarge pixel art</Link> or <Link to="/tool/tile-tester">check a texture for seams</Link>. For sound, open the <Link to="/tool/retro-sfx">8-bit effects generator</Link> to tune and save a WAV file.</p>
+    <h2>Data and color</h2>
+    <p>The <Link to="/tool/json-base64">JSON and Base64 formatter</Link> prepares data for reading or reuse. The <Link to="/tool/color-palette">palette tool</Link> extracts HEX and RGB values and checks the contrast between any two colors in the palette.</p>
+    <h2>Local processing</h2>
+    <p>The tools process your files and text inside your browser. Read the <Link to="/privacy">privacy policy</Link> for details.</p>
+  </>
+}
+
+function Privacy({tr}) {
+  return tr ? <>
+    <h1>Gizlilik politikası</h1>
+    <h2>Dosyalar ve metinler</h2>
+    <p>ez4dev seçtiğiniz görselleri, yapıştırdığınız metinleri ve oluşturduğunuz sesleri tarayıcınızda işler. Bu içerikleri sunucuya göndermez. Araç değiştirdiğinizde veya sayfayı yenilediğinizde çalışmalarınız kaybolabilir. Saklamak istediğiniz sonuçları indirin veya kopyalayın.</p>
+    <h2>Tarayıcı depolaması</h2>
+    <p>Dil ve tema tercihleriniz tarayıcınızın yerel depolama alanında saklanır. Bu ayarları sıfırlamak için tarayıcınızdan site verilerini temizleyebilirsiniz. Kopyala düğmeleri yalnızca isteğiniz üzerine cihazınızın panosuna yazar.</p>
+    <h2>Site ve yazı tipleri</h2>
+    <p>Tarayıcınız site dosyalarını barındırma hizmetinden, yazı tiplerini ise Google Fonts üzerinden ister. Bu bağlantılar sırasında ilgili sağlayıcılar IP adresiniz ve tarayıcı bilgileriniz gibi standart istek verilerini alabilir.</p>
+    <h2>Reklam ve analiz</h2>
+    <p>Ana sayfadaki reklam alanı boş bir yer tutucudur. Bu sürümde reklam ağı, izleme çerezi veya analiz betiği kullanılmaz.</p>
+  </> : <>
+    <h1>Privacy policy</h1>
+    <h2>Files and text</h2>
+    <p>ez4dev processes images, pasted text and generated audio in your browser. It never sends this content to a server. Switching tools or reloading the page can clear your work. Download or copy any results you want to keep.</p>
+    <h2>Browser storage</h2>
+    <p>Your language and theme preferences are saved in local storage. Clear site data in your browser to reset them. Copy controls write results to the device clipboard only when you request it.</p>
+    <h2>Site and font requests</h2>
+    <p>Your browser requests site files from the web host and typefaces from Google Fonts. These providers can receive standard request data such as your IP address and browser information when those connections are made.</p>
+    <h2>Advertising and analytics</h2>
+    <p>The advertisement space on the homepage is an empty placeholder. This version runs no ad network, tracking cookies or analytics scripts.</p>
+  </>
+}
+
+export function InfoPage({ page, lang }) {
+  const tr = lang === 'tr'
+  return <article className="info-page">
+    {page === 'about' ? <About tr={tr}/> : page === 'privacy' ? <Privacy tr={tr}/> :
+      <h1>404 / {tr ? 'Sayfa bulunamadı' : 'Page not found'}</h1>}
+  </article>
+}

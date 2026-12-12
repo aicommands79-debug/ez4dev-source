@@ -1,0 +1,68 @@
+.sfx-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sfx-presets .btn {
+  justify-content: flex-start;
+}
+.sfx-presets .micro {
+  margin-left: auto;
+  opacity: .75;
+}
+.segmented.sfx-waves button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding-inline: 2px;
+  font-size: 12px;
+}
+.sfx-value {
+  color: var(--brand);
+  font: 500 13px var(--mono);
+}
+.sfx-plot {
+  position: absolute;
+  inset: 10% 6%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sfx-chart {
+  flex: 1;
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.sfx-chart svg {
+  position: absolute;
+  inset: 0;
+}
+.sfx-ticks {
+  display: flex;
+  justify-content: space-between;
+}
+.sfx-cursor {
+  position: absolute;
+  inset: 0;
+  border-left: 2px solid var(--ink);
+  animation: sfx-play linear forwards;
+}
+@keyframes sfx-play {
+  to { transform: translateX(100%); }
+}
+.sfx-play { min-width: 96px; }
+
+@media (max-width: 540px) {
+  .sfx-ticks span:nth-child(even) { display: none; }
+}
+@media (max-width: 380px) {
+  .sfx-space { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sfx-cursor { display: none; }
+}

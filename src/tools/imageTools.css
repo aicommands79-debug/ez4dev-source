@@ -1,0 +1,66 @@
+.image-scroll {
+  position: absolute;
+  inset: clamp(12px, 2vw, 24px);
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.image-stage { flex: none; margin: auto; }
+.image-stage canvas {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: block;
+  image-rendering: pixelated;
+  max-width: none;
+}
+.image-line {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.image-line > .segmented { width: auto; flex-shrink: 0; }
+.image-line > .segmented button { min-width: 65px; }
+.image-readout { font: 600 14px var(--mono); color: var(--brand); }
+.image-size { font: 12px var(--mono); color: var(--muted); }
+.image-guides { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.image-guides input { width: 16px; height: 16px; accent-color: var(--brand); }
+.image-help { display: block; font-size: 12px; line-height: 1.6; }
+.palette-swatches {
+  display: grid; width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 8px;
+}
+.palette-rgb { grid-template-columns: repeat(auto-fit, minmax(144px, 1fr)); }
+.palette-swatches button {
+  display: grid; text-align: center; gap: 7px;
+  color: var(--muted); font: 11px var(--mono); border-radius: 4px;
+}
+.palette-swatches button:hover { color: var(--brand); }
+.palette-chip {
+  display: block; border: 1px solid #0f111524;
+  border-radius: 4px; height: 42px;
+}
+.palette-swatches button:hover .palette-chip { outline: 1px solid var(--brand); outline-offset: 2px; }
+.palette-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.palette-select { position: relative; display: block; }
+.palette-select span {
+  position: absolute;
+  width: 15px; height: 15px; left: 9px; top: 50%; transform: translateY(-50%);
+  border: 1px solid #8993a655; border-radius: 2px; pointer-events: none;
+}
+.palette-select select { padding-left: 31px; padding-right: 0; font-size: 12px; }
+.palette-contrast {
+  justify-content: flex-start; flex-wrap: nowrap; margin-top: 5px;
+  padding: 11px; border: 1px solid var(--line); border-radius: 4px;
+}
+.palette-sample {
+  display: grid; place-items: center; padding: 5px 10px;
+  border: 1px solid #8993a655; border-radius: 4px; font-size: 22px; font-weight: 700;
+}
+.palette-contrast strong { font: 600 16px var(--mono); }
+.palette-contrast .micro { margin-left: auto; }
+@media (max-width: 420px) {
+  .palette-rgb { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .palette-rgb button { font-size: 10px; }
+  .image-line > .segmented button { min-width: 52px; }
+}

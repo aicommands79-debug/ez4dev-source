@@ -1,0 +1,71 @@
+.fmt-output {
+  --literal: color-mix(in srgb, var(--green), var(--ink) 50%);
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 22px;
+  margin: 0;
+  color: var(--ink);
+  background: var(--surface);
+  font: 13px/1.85 var(--mono);
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fmt-output.fmt-numbered { padding-left: 72px; }
+.fmt-line::before {
+  content: attr(data-index);
+  color: var(--muted);
+  position: absolute;
+  left: 22px;
+  width: 34px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+  height: 1lh;
+  user-select: none;
+  text-align: right;
+}
+.fmt-modes {
+  display: grid;
+  gap: 8px 12px;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.fmt-modes .segmented button,
+.segmented.fmt-indent button {
+  flex: 1 1 0;
+  padding-inline: 3px;
+}
+.fmt-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.fmt-clear:hover { color: var(--brand); }
+textarea.fmt-input {
+  flex: 1;
+  min-height: 188px;
+  font: 13px/1.75 var(--mono);
+  tab-size: 4;
+  overflow-wrap: anywhere;
+  resize: vertical;
+  padding: 12px;
+}
+.fmt-error {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 380px;
+  font-size: 14px;
+  padding: 20px;
+  text-align: center;
+}
+.fmt-error svg { color: var(--brand); }
+@media (max-width: 540px) {
+  .fmt-output { padding: 12px; font-size: 12px; }
+  .fmt-output.fmt-numbered { padding-left: 48px; }
+  .fmt-line::before { left: 12px; width: 28px; padding-right: 6px; }
+}
