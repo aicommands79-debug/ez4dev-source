@@ -1,3 +1,4 @@
+import NumberField from '../NumberField.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, ArrowRightToLine, Check, Copy, Download, RotateCcw, Trash2 } from 'lucide-react'
 import { Workbench, download } from '../Workbench.jsx'
@@ -51,7 +52,9 @@ export default function Formatter({ lang }) {
   const t = (en, tr) => lang === 'tr' ? tr : en
   const [source, setSource] = useState(example)
   const [mode, setMode] = useState('format')
-  const [indent, setIndent] = useState('  ')
+  const [spaces, setSpaces] = useState(2)
+  const [tabs, setTabs] = useState(false)
+  const indent = tabs ? '\t' : ' '.repeat(spaces)
   const [copyStatus, setCopyStatus] = useState('')
   const input = useRef(null)
   const json = mode === 'format' || mode === 'minify'
@@ -130,10 +133,14 @@ export default function Formatter({ lang }) {
       </div>
       {mode === 'format' && (
         <div className="field">
-          <span className="label">{t('Indentation', 'Girinti')}</span>
+          <NumberField label={t('Indentation', 'Girinti')} max={16} value={spaces} disabled={tabs}
+            unit={t('spaces', 'boşluk')} onChange={setSpaces} />
           <div className="segmented fmt-indent">
             {[['  ', t('2 spaces', '2 boşluk')], ['    ', t('4 spaces', '4 boşluk')], ['\t', t('Tab', 'Sekme')]].map(([value, label]) => (
-              <button key={value} className={indent === value ? 'active' : ''} aria-pressed={indent === value} onClick={() => setIndent(value)}>
+              <button key={value} className={indent === value ? 'active' : ''} aria-pressed={indent === value} onClick={() => {
+                setTabs(value === '\t')
+                if (value !== '\t') setSpaces(value.length)
+              }}>
                 {label}
               </button>
             ))}

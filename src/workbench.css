@@ -80,3 +80,11 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .viewport { min-height: 260px; }
   .workbar { padding: 12px; }
 }
+
+.number-line, .number-box { display: flex; align-items: center; gap: 8px; }
+.number-line { justify-content: space-between; }
+.number-box { color: var(--muted); font: 12px var(--mono); }
+.number-line .number-box { flex: none; }
+.workbench .number-box input { color: var(--brand); font-weight: 600; padding: 5px 7px; min-height: 32px; }
+.workbench .number-line input { width: 82px; text-align: right; }
+.workbench .number-box input[aria-invalid=true] { border-color: var(--error); }

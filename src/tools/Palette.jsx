@@ -1,3 +1,4 @@
+import NumberField from '../NumberField.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { Workbench, useImage } from '../Workbench.jsx'
@@ -7,15 +8,16 @@ import { contrast, formatColor, luminance, sampleColors } from './colors.js'
 
 function ColorPicker({ label, colors, color, onChange }) {
   return (
-    <label className="field">
+    <div className="field">
       <span className="label">{label}</span>
       <span className="palette-select">
-        <span style={{ backgroundColor: color }} />
+        <input type="color" aria-label={label + ' HEX'} value={color}
+          onChange={event => onChange(event.target.value.toUpperCase())}/>
         <select aria-label={label} value={color} onChange={event => onChange(event.target.value)}>
-          {colors.map(entry => <option key={entry}>{entry}</option>)}
+          {(colors.includes(color) ? colors : [color, ...colors]).map(entry => <option key={entry}>{entry}</option>)}
         </select>
       </span>
-    </label>
+    </div>
   )
 }
 
@@ -24,9 +26,9 @@ function Contrast({ palette, t }) {
   const [paper, setPaper] = useState(null)
   const colors = [...new Set([...palette, '#FFFFFF', '#000000'])]
   const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
-  const fg = colors.includes(ink) ? ink : sorted[0]
+  const fg = ink ?? sorted[0]
   const fallback = luminance(fg) > 0.179 ? '#000000' : '#FFFFFF'
-  const bg = colors.includes(paper) ? paper : sorted.length > 1 ? sorted.at(-1) : fallback
+  const bg = paper ?? (sorted.length > 1 ? sorted.at(-1) : fallback)
   const ratio = contrast(fg, bg)
   const level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : t('Fail', 'Yetersiz')
   return (
@@ -100,14 +102,8 @@ export default function Palette({ lang }) {
         </div>
       ) : <span className="muted">{t('No visible pixels', 'Görünür piksel yok')}</span>}
       controls={<>
-        <div className="field">
-          <label className="image-line label" htmlFor="color-count">
-            {t('Maximum colors', 'En fazla renk')}
-            <output className="image-readout" htmlFor="color-count">{count}</output>
-          </label>
-          <input id="color-count" type="range" min="2" max="12" value={count}
-            onChange={event => setCount(Number(event.target.value))} />
-        </div>
+        <NumberField label={t('Maximum colors', 'En fazla renk')} min={2} max={32}
+          value={count} onChange={setCount} slider />
         <div className="field">
           <div className="segmented" role="group" aria-label={t('Color format', 'Renk biçimi')}>
             {['HEX', 'RGB'].map(type => (

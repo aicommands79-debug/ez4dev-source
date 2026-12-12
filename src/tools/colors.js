@@ -46,9 +46,9 @@ export function sampleColors(source) {
       const distinct = palette.every(([r, g, b]) =>
         (r - rgb[0]) ** 2 + (g - rgb[1]) ** 2 + (b - rgb[2]) ** 2 >= threshold ** 2)
       if (distinct) palette.push(rgb)
-      if (palette.length === 12) break
+      if (palette.length === 32) break
     }
-    if (palette.length === 12 || palette.length === candidates.length) break
+    if (palette.length === 32 || palette.length === candidates.length) break
   }
   return palette.map(hex)
 }

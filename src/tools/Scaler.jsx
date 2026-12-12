@@ -1,3 +1,4 @@
+import NumberField from '../NumberField.jsx'
 import { useMemo, useState } from 'react'
 import { Workbench, useImage } from '../Workbench.jsx'
 import { ImagePreview, PreviewSize, PngOutput, dimensions } from './imageTools.jsx'
@@ -22,12 +23,8 @@ export default function Scaler({ lang }) {
       }
       controls={<>
         <div className="field">
-          <label className="image-line label" htmlFor="pixel-scale">
-            {t('Scale factor', 'Ölçek katsayısı')}
-            <output className="image-readout" htmlFor="pixel-scale">{scale}×</output>
-          </label>
-          <input id="pixel-scale" type="range" min="1" max="16" value={scale}
-            onChange={event => setScale(Number(event.target.value))} />
+          <NumberField label={t('Scale factor', 'Ölçek katsayısı')} value={scale}
+            onChange={setScale} max={128} unit="×" slider />
           <div className="segmented image-options">
             {[1, 2, 4, 8, 16].map(n => (
               <button key={n} aria-pressed={scale === n} className={scale === n ? 'active' : ''}

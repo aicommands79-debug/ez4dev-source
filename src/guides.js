@@ -32,7 +32,7 @@ export const guides = {
     en: {
       steps: [
         'Choose a sprite, icon or pixel illustration from your device. A transparent PNG works well for game assets.',
-        'Set an integer scale between 1× and 16×. For example, a 32 × 32 sprite at 8× becomes 256 × 256 pixels.',
+        'Type an integer scale between 1× and 128×. For example, a 32 × 32 sprite at 8× becomes 256 × 256 pixels.',
         'Use 100% to inspect individual pixels or Fit to see the whole image. Check the output dimensions and download the PNG.',
       ],
       keys: [['S', 'Download the scaled PNG'], ['← / →', 'Adjust the focused scale slider by one step']],
@@ -44,7 +44,7 @@ export const guides = {
     tr: {
       steps: [
         'Cihazınızdan bir sprite, simge veya piksel çizimi seçin. Oyun görselleri için saydam PNG kullanabilirsiniz.',
-        '1× ile 16× arasında tam sayı bir ölçek seçin. Örneğin 32 × 32 piksellik bir sprite 8× büyütüldüğünde 256 × 256 piksel olur.',
+        '1× ile 128× arasında tam sayı bir ölçek girin. Örneğin 32 × 32 piksellik bir sprite 8× büyütüldüğünde 256 × 256 piksel olur.',
         '%100 ile pikselleri, Sığdır ile görselin tamamını inceleyin. Çıktı boyutunu kontrol edip PNG dosyasını indirin.',
       ],
       keys: [['S', 'Büyütülmüş PNG dosyasını indir'], ['← / →', 'Odaktaki ölçek çubuğunu bir adım değiştir']],
@@ -57,7 +57,7 @@ export const guides = {
   'tile-tester': {
     en: {
       steps: [
-        'Open a single texture tile. The 3×3 preview surrounds the center tile with a copy on every side.',
+        'Open a single texture tile. Enter 1 to 128 columns and rows independently. For a 5×2 grid, set Columns to 5 and Rows to 2.',
         'Show seam guides to locate the boundaries. Switch them off and inspect lines, colors and shapes that cross the edges at 100%.',
         'Try 5×5 to spot larger repeating patterns. Download the repeated PNG for a test in your game or editor.',
       ],
@@ -69,7 +69,7 @@ export const guides = {
     },
     tr: {
       steps: [
-        'Tek bir doku karosu açın. 3×3 görünümde ortadaki karonun her yönünde bir kopyası yer alır.',
+        'Tek bir doku karosu açın. Sütun ve satır için 1 ile 128 arasında ayrı değerler girin. Örneğin 5×2 için 5 sütun ve 2 satır seçin.',
         'Sınırları bulmak için birleşim çizgilerini açın. Ardından çizgileri kapatıp kenarlardan geçen çizgi, renk ve şekilleri %100 boyutta inceleyin.',
         'Büyük desen tekrarlarını görmek için 5×5 görünümü deneyin. Oyununuzda veya düzenleyicinizde denemek için döşenmiş PNG dosyasını indirin.',
       ],
@@ -84,7 +84,7 @@ export const guides = {
     en: {
       steps: [
         'Choose Jump, Laser, Coin or Explosion to hear the starting sound. Each preset has its own pitch and volume changes over time.',
-        'Select a waveform. Try Square for a bright arcade tone or Noise for a rough burst. Adjust pitch, duration and volume, then press Play.',
+        'Select a waveform. Try Square for a bright arcade tone or Noise for a rough burst. Type the pitch, duration and volume or use the sliders, then press Play.',
         'Download WAV to save the current sound. Reset restores the selected preset without changing the other tools.',
       ],
       keys: [['1 / 2 / 3 / 4', 'Play Jump, Laser, Coin or Explosion'], ['Space', 'Play or stop the current sound']],
@@ -96,7 +96,7 @@ export const guides = {
     tr: {
       steps: [
         'Başlangıç sesini dinlemek için Zıplama, Lazer, Altın veya Patlama efektini seçin. Her efektin frekansı ve ses düzeyi zaman içinde farklı biçimde değişir.',
-        'Dalga biçimini seçin. Parlak bir oyun sesi için Kare, sert bir patlama için Gürültü seçeneğini deneyin. Frekansı, süreyi ve ses düzeyini ayarlayıp Oynat düğmesine basın.',
+        'Dalga biçimini seçin. Parlak bir oyun sesi için Kare, sert bir patlama için Gürültü seçeneğini deneyin. Frekans, süre ve ses düzeyini elle girin veya kaydırıcıları kullanın. Oynat düğmesine basın.',
         'Geçerli sesi kaydetmek için WAV indir düğmesini kullanın. Sıfırla ile seçilen efektin ilk ayarlarına dönebilirsiniz.',
       ],
       keys: [['1 / 2 / 3 / 4', 'Zıplama, Lazer, Altın veya Patlama efektini çal'], ['Boşluk', 'Geçerli sesi çal veya durdur']],
@@ -110,7 +110,7 @@ export const guides = {
     en: {
       steps: [
         'Paste a JSON document or a text string into Input. The result updates as you type.',
-        'Choose Format and an indentation style to read JSON, or Minify to remove extra whitespace. Encode and Decode convert between UTF-8 text and Base64.',
+        'Choose Format and set the indentation to 1–16 spaces or a tab, or Minify to remove extra whitespace. Encode and Decode convert between UTF-8 text and Base64.',
         'Copy or download the result. Use output as input puts the result back into the editor and selects the reverse operation.',
       ],
       keys: [['Ctrl / ⌘ + Enter', 'Copy output'], ['Ctrl / ⌘ + S', 'Download output']],
@@ -122,7 +122,7 @@ export const guides = {
     tr: {
       steps: [
         'Girdi alanına JSON belgesi veya metin yapıştırın. Sonuç siz yazdıkça güncellenir.',
-        'JSON belgesini okumak için Biçimlendir ve bir girinti türü seçin. Gereksiz boşlukları kaldırmak için Küçült seçeneğini kullanın. Kodla ve Çöz ile UTF-8 metni ve Base64 arasında dönüşüm yapın.',
+        'JSON belgesini okumak için Biçimlendir seçeneğini kullanın. Girinti için 1–16 boşluk veya sekme seçin. Gereksiz boşlukları kaldırmak için Küçült seçeneğini kullanın. Kodla ve Çöz ile UTF-8 metni ve Base64 arasında dönüşüm yapın.',
         'Sonucu kopyalayın veya indirin. Çıktıyı girdi olarak kullan düğmesi sonucu düzenleyiciye taşır ve ters işlemi seçer.',
       ],
       keys: [['Ctrl / ⌘ + Enter', 'Çıktıyı kopyala'], ['Ctrl / ⌘ + S', 'Çıktıyı indir']],
@@ -135,9 +135,9 @@ export const guides = {
   'color-palette': {
     en: {
       steps: [
-        'Open an image or sprite and choose up to 12 dominant colors. Transparent areas are ignored.',
+        'Open an image or sprite and choose up to 32 dominant colors. Transparent areas are ignored.',
         'Choose HEX or RGB. Click a swatch to copy one value, or use Copy palette to copy the entire list.',
-        'Pick text and background colors to see their contrast ratio and a sample of the pair together.',
+        'Click the color squares to choose custom text and background colors to see their contrast ratio and a sample of the pair together.',
       ],
       keys: [['C', 'Copy the whole palette'], ['Enter', 'Copy the focused swatch']],
       faq: [
@@ -147,9 +147,9 @@ export const guides = {
     },
     tr: {
       steps: [
-        'Bir görsel veya sprite açın ve en fazla 12 baskın renk seçin. Saydam alanlar hesaba katılmaz.',
+        'Bir görsel veya sprite açın ve en fazla 32 baskın renk seçin. Saydam alanlar hesaba katılmaz.',
         'HEX veya RGB biçimini seçin. Tek bir değeri kopyalamak için renk kutusuna, tüm liste için Paleti kopyala düğmesine tıklayın.',
-        'Kontrast oranını ve renklerin birlikte nasıl göründüğünü incelemek için yazı ve arka plan renklerini seçin.',
+        'Kontrast oranını ve renklerin birlikte nasıl göründüğünü incelemek için renk kutularına tıklayıp yazı ve arka plan renklerini seçin.',
       ],
       keys: [['C', 'Tüm paleti kopyala'], ['Enter', 'Odaktaki rengi kopyala']],
       faq: [

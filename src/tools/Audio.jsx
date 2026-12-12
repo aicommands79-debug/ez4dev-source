@@ -1,3 +1,4 @@
+import NumberField from '../NumberField.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpFromLine, Coins, Download, Flame, Play, RotateCcw, Square, Zap } from 'lucide-react'
 import { Workbench, download } from '../Workbench.jsx'
@@ -175,16 +176,12 @@ export default function Audio({ lang }) {
         </div>
       </div>
       {[
-        ['pitch', t('Pitch', 'Frekans'), 80, 2000, 10, ' Hz'],
-        ['duration', t('Duration', 'Süre'), 40, 1500, 10, ' ms'],
-        ['volume', t('Volume', 'Ses düzeyi'), 0, 100, 1, '%'],
-      ].map(([key, label, min, max, step, unit]) => (
-        <label key={key} className="field">
-          <span className="flex items-center justify-between label">
-            {label}<span className="sfx-value">{config[key]}{unit}</span>
-          </span>
-          <input aria-label={label} aria-valuetext={config[key] + unit} type="range" min={min} max={max} step={step} value={config[key]} onChange={e => adjust({ [key]: e.currentTarget.valueAsNumber })} />
-        </label>
+        ['pitch', t('Pitch', 'Frekans'), 80, 2000, ' Hz'],
+        ['duration', t('Duration', 'Süre'), 40, 1500, ' ms'],
+        ['volume', t('Volume', 'Ses düzeyi'), 0, 100, '%'],
+      ].map(([key, label, min, max, unit]) => (
+        <NumberField key={key} label={label} min={min} max={max} unit={unit.trim()} slider
+          value={config[key]} onChange={next => adjust({ [key]: next })} />
       ))}
       <div className="flex gap-2 mt-auto">
         <button className="btn" onClick={() => adjust(presets[preset])}>

@@ -24,25 +24,27 @@ export function dimensions(source, multiplier = 1) {
   return source.width * multiplier + ' × ' + source.height * multiplier + ' px'
 }
 
-function draw(context, source, copies, width, height, guides = false) {
+function draw(context, source, columns, rows, width, height, guides = false) {
   context.imageSmoothingEnabled = false
   // Align adjacent edges to the same pixel, even at fractional display zoom.
-  for (let row = 0; row < copies; row++) {
-    const y = Math.round(row * height / copies)
-    const h = Math.round((row + 1) * height / copies) - y
-    for (let col = 0; col < copies; col++) {
-      const x = Math.round(col * width / copies)
-      const w = Math.round((col + 1) * width / copies) - x
-      context.drawImage(source, x, y, w, h)
+  for (let row = 0; row < rows; row++) {
+    const y = Math.round(row * height / rows)
+    const h = Math.round((row + 1) * height / rows) - y
+    for (let col = 0; col < columns; col++) {
+      const x = Math.round(col * width / columns)
+      const w = Math.round((col + 1) * width / columns) - x
+      if (w && h) context.drawImage(source, x, y, w, h)
     }
   }
   if (guides) {
     context.beginPath()
-    for (let i = 1; i < copies; i++) {
-      const x = Math.round(i * width / copies) + 0.5
-      const y = Math.round(i * height / copies) + 0.5
+    for (let i = 1; i < columns; i++) {
+      const x = Math.round(i * width / columns) + 0.5
       context.moveTo(x, 0)
       context.lineTo(x, height)
+    }
+    for (let i = 1; i < rows; i++) {
+      const y = Math.round(i * height / rows) + 0.5
       context.moveTo(0, y)
       context.lineTo(width, y)
     }
@@ -55,7 +57,7 @@ function draw(context, source, copies, width, height, guides = false) {
 }
 
 // Render only the visible rectangle. A full-size bitmap is needed only during export.
-export function ImagePreview({ source, copies = 1, scale = 1, fit = true, guides, label }) {
+export function ImagePreview({ source, columns = 1, rows = 1, scale = 1, fit = true, guides, label }) {
   const scroll = useRef(null)
   const canvas = useRef(null)
 
@@ -71,12 +73,12 @@ export function ImagePreview({ source, copies = 1, scale = 1, fit = true, guides
       surface.height = Math.min(frame.clientHeight, height)
       const context = surface.getContext('2d')
       context.translate(-Math.round(frame.scrollLeft), -Math.round(frame.scrollTop))
-      draw(context, source, copies, width, height, guides)
+      draw(context, source, columns, rows, width, height, guides)
     }
 
     function resize() {
-      const w = source.width * copies * scale
-      const h = source.height * copies * scale
+      const w = source.width * columns * scale
+      const h = source.height * rows * scale
       const zoom = fit ? Math.min(frame.clientWidth / w, frame.clientHeight / h) : 1
       width = Math.max(1, Math.floor(w * zoom))
       height = Math.max(1, Math.floor(h * zoom))
@@ -93,13 +95,13 @@ export function ImagePreview({ source, copies = 1, scale = 1, fit = true, guides
       observer.disconnect()
       frame.removeEventListener('scroll', render)
     }
-  }, [source, copies, scale, fit, guides])
+  }, [source, columns, rows, scale, fit, guides])
 
   useLayoutEffect(() => {
     const frame = scroll.current
     frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
     frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2
-  }, [source, copies, scale, fit])
+  }, [source, columns, rows, scale, fit])
 
   return (
     <div ref={scroll} className="image-scroll">
@@ -123,15 +125,15 @@ export function PreviewSize({ fit, setFit, t }) {
   )
 }
 
-export function PngOutput({ image, copies = 1, scale = 1, suffix, t }) {
+export function PngOutput({ image, columns = 1, rows = 1, scale = 1, suffix, t }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const { source } = image
-  const width = (source?.width || 0) * copies * scale
-  const height = (source?.height || 0) * copies * scale
+  const width = (source?.width || 0) * columns * scale
+  const height = (source?.height || 0) * rows * scale
   const oversized = Math.max(width, height) > 16384 || width * height > 32000000
   const disabled = !source || oversized || busy
-  useEffect(() => setError(false), [source, copies, scale])
+  useEffect(() => setError(false), [source, columns, rows, scale])
 
   async function exportImage() {
     if (disabled) return
@@ -141,7 +143,7 @@ export function PngOutput({ image, copies = 1, scale = 1, suffix, t }) {
     try {
       output.width = width
       output.height = height
-      draw(output.getContext('2d'), source, copies, width, height)
+      draw(output.getContext('2d'), source, columns, rows, width, height)
       const blob = await canvasBlob(output)
       if (!blob) throw new Error('PNG encoding failed')
       download(blob, image.name + '-' + suffix + '.png')
@@ -158,7 +160,7 @@ export function PngOutput({ image, copies = 1, scale = 1, suffix, t }) {
     <div className="field">
       <div className="image-line">
         <span className="label">{t('Output size', 'Çıktı boyutu')}</span>
-        <span className="image-size">{dimensions(source, copies * scale)}</span>
+        <span className="image-size">{width + ' × ' + height + ' px'}</span>
       </div>
       {oversized && (
         <p role="alert" className="error">

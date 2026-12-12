@@ -43,11 +43,14 @@
 .palette-swatches button:hover .palette-chip { outline: 1px solid var(--brand); outline-offset: 2px; }
 .palette-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .palette-select { position: relative; display: block; }
-.palette-select span {
+.workbench .palette-select input[type=color] {
+  padding: 0; min-height: 0; cursor: pointer;
   position: absolute;
   width: 15px; height: 15px; left: 9px; top: 50%; transform: translateY(-50%);
-  border: 1px solid #8993a655; border-radius: 2px; pointer-events: none;
+  border: 1px solid #8993a655; border-radius: 2px;
 }
+.palette-select input::-webkit-color-swatch-wrapper { padding: 0; }
+.palette-select input::-webkit-color-swatch { border: 0; }
 .palette-select select { padding-left: 31px; padding-right: 0; font-size: 12px; }
 .palette-contrast {
   justify-content: flex-start; flex-wrap: nowrap; margin-top: 5px;

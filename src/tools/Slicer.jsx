@@ -1,3 +1,4 @@
+import NumberField from '../NumberField.jsx'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, Pause, Play, StepBack, StepForward } from 'lucide-react'
 import { Workbench, useImage, download, canvasBlob } from '../Workbench.jsx'
@@ -249,13 +250,8 @@ export default function Slicer({ lang }) {
       {layout?.trimmed && <p className="muted text-xs">
         {t('Only complete frames are exported. Extra edge pixels are ignored.', 'Yalnızca tam kareler alınır. Kenardaki fazla pikseller atlanır.')}
       </p>}
-      <label className="field">
-        <span className="flex items-center justify-between">
-          <span className="label">{t('Playback speed', 'Oynatma hızı')}</span>
-          <span className="micro">{fps} FPS</span>
-        </span>
-        <input type="range" min="1" max="30" disabled={busy} value={fps} onChange={e => setFps(Number(e.target.value))}/>
-      </label>
+      <NumberField label={t('Playback speed', 'Oynatma hızı')} max={30} value={fps}
+        onChange={setFps} unit="FPS" slider disabled={busy} />
       <div className="slicer-export grid grid-cols-2 gap-2">
         <button className="btn primary" disabled={!valid || busy} onClick={() => save('zip')}>
           <Download size={16}/> {t('Download ZIP', 'ZIP indir')}

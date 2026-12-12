@@ -1,3 +1,4 @@
+import NumberField from '../NumberField.jsx'
 import { useMemo, useState } from 'react'
 import { Workbench, useImage } from '../Workbench.jsx'
 import { ImagePreview, PreviewSize, PngOutput, dimensions, useImageKeys } from './imageTools.jsx'
@@ -7,14 +8,15 @@ export default function Tile({ lang }) {
   const t = (en, tr) => lang === 'tr' ? tr : en
   const demo = useMemo(river, [])
   const image = useImage(demo, lang)
-  const [copies, setCopies] = useState(3)
+  const [columns, setColumns] = useState(3)
+  const [rows, setRows] = useState(3)
   const [guides, setGuides] = useState(false)
   const [fit, setFit] = useState(true)
   const label = t('Tile preview', 'Döşeme önizlemesi')
   useImageKeys({ g: () => setGuides(value => !value) })
 
   return (
-    <Workbench lang={lang} image={image} title={label} meta={copies + ' × ' + copies}
+    <Workbench lang={lang} image={image} title={label} meta={columns + ' × ' + rows}
       className="checker"
       toolbar={
         <div className="image-line">
@@ -24,11 +26,15 @@ export default function Tile({ lang }) {
       }
       controls={<>
         <div className="field">
-          <span className="label" id="repeat-label">{t('Grid size', 'Izgara boyutu')}</span>
+          <span className="label" id="repeat-label">{t('Grid size', 'Izgara boyutu')} <span className="muted font-normal">· 1–128</span></span>
+          <div className="grid grid-cols-2 gap-3">
+            <NumberField label={t('Columns', 'Sütun')} value={columns} max={128} onChange={setColumns} stacked />
+            <NumberField label={t('Rows', 'Satır')} value={rows} max={128} onChange={setRows} stacked />
+          </div>
           <div className="segmented image-options" role="group" aria-labelledby="repeat-label">
-            {[3, 5].map(n => (
-              <button key={n} aria-pressed={copies === n} className={copies === n ? 'active' : ''}
-                onClick={() => setCopies(n)}>
+            {[2, 3, 5, 7].map(n => (
+              <button key={n} aria-pressed={columns === n && rows === n} className={columns === n && rows === n ? 'active' : ''}
+                onClick={() => { setColumns(n); setRows(n) }}>
                 {n} × {n}
               </button>
             ))}
@@ -44,10 +50,10 @@ export default function Tile({ lang }) {
                'Kenarları %100 boyutta inceleyin. Çizgiler PNG dosyasına eklenmez.')}
           </p>
         </div>
-        <PngOutput image={image} copies={copies} suffix={copies + 'x' + copies} t={t} />
+        <PngOutput image={image} columns={columns} rows={rows} suffix={columns + 'x' + rows} t={t} />
       </>}
     >
-      <ImagePreview source={image.source} label={label} copies={copies} fit={fit} guides={guides} />
+      <ImagePreview source={image.source} label={label} columns={columns} rows={rows} fit={fit} guides={guides} />
     </Workbench>
   )
 }
