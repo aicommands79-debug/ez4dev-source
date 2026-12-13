@@ -19,3 +19,17 @@
 ## Operation
 
 Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in an ignored .env.local file or the preview build environment. Set VITE_SITE_BASE=/ for the Cloudflare build. Register the exact /account and /reset-password callback URLs in Supabase Auth for that origin. Choose the initial administrator explicitly by verified account ID through trusted database administration. A site member cannot promote themselves.
+
+## Development and preview
+
+- Migration `20261213200634_ez4dev_community.sql` matches the version recorded by Supabase. The initial review used the local timestamp 20261213161802. The SQL is identical. Do not apply a second copy.
+- Run `npm run test:db` to check RLS, grants, RPC contracts, ownership, topic acceptance, visibility, moderation, and the empty initial database on isolated PostgreSQL 17. Test accounts only exist in memory.
+- The Cloudflare Pages project is `ez4dev-community`. Its production branch is `release`. Use only the preview branch `preview` for this rollout. With the two public settings available at build time, build for the root base path. Upload only `dist` including the generated security headers.
+- Exact Supabase Auth redirect allowlist entries for the stable preview alias are `https://preview.ez4dev-community.pages.dev/account` and `https://preview.ez4dev-community.pages.dev/reset-password`. Keep the existing site URL. Registration and recovery links use PKCE and require the same browser profile as the original request.
+- Check `/community`, `/forum`, `/blog`, `/account`, `/admin`, a missing detail page and the tool workspaces after deployment. Never use publicly visible seed records as a smoke test.
+
+## Administration
+
+The operator must verify the account holder before adding their Auth UUID to `ez.admins` through trusted database administration. No public API grants roles. A moderator also needs to save their public profile. In `/admin` compare the destination, requested permissions and linked screenshots to the submission before approving. Report resolution is separate from removing content. `/admin/blog` offers drafts, timed publication and immediate publishing for English and Turkish articles.
+
+To revert a frontend preview, publish a known-good build to the same preview branch. Avoid dropping tables or removing policies as a deployment rollback. Schema changes require their own review.

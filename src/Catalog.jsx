@@ -1,3 +1,4 @@
+import { HomeCommunity } from './community/routes.jsx'
 import { useRef } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Infinity as InfinityIcon, Search, ShieldCheck, Shuffle, X, Zap } from 'lucide-react'
@@ -5,8 +6,8 @@ import { tools, categories } from './toolsRegistry.js'
 import { Mascot, PixelIcon } from './PixelArt.jsx'
 
 export const summary = {
-  en: 'Fast, zero-server browser utilities built for game and web developers. Your files never leave your device.',
-  tr: 'Oyun ve web geliştiricileri için tarayıcıda çalışan hızlı, sunucusuz araçlar. Dosyalarınız cihazınızdan ayrılmaz.',
+  en: 'Fast browser utilities for game and web developers. Built-in tools keep your files on your device.',
+  tr: 'Oyun ve web geliştiricileri için hızlı tarayıcı araçları. Yerleşik araçlarda dosyalarınız cihazınızda kalır.',
 }
 
 function Directory({ lang, items, featured = false }) {
@@ -66,6 +67,7 @@ export function Home({lang, selection, shuffle}) {
       <span role="status" className="sr-only">{featured.map(tool => tool[lang].title).join(', ')}</span>
       <Directory lang={lang} items={featured} featured/>
     </section>
+    <HomeCommunity lang={lang}/>
   </main>
 }
 

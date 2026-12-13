@@ -1,0 +1,45 @@
+.pub-search {
+  display: grid;
+  grid-template-columns: minmax(0,2fr) minmax(180px,1fr) minmax(156px,1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-block: 24px;
+}
+.pub-search .field, .pub-editor, .pub-results, .pub-entry, .pub-replies { min-width: 0; overflow-wrap: anywhere; }
+.pub-search :is(input,select,button) { min-height: 44px; }
+.pub-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.pub-summary { color: var(--muted); font-size: 17px; line-height: 1.7; }
+.pub-title { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+.pub-title:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; color: var(--brand); }
+.pub-results .c-row:has(.pub-title) { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
+.pub-results h2:has(.pub-title) { font-size: clamp(18px,2vw,22px); }
+.pub-entry h1, .pub-editor .c-head { margin-bottom: 0; }
+.pub-replies > h2 { margin-bottom: 16px; }
+.pub-response .c-markdown { margin-block: 12px; }
+.pub-editor textarea { width: 100%; }
+.pub-results, .pub-response { scroll-margin-block-start: 20px; }
+.pub-accepted { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
+.pub-accepted svg { color: var(--green); flex: none; }
+.pub-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+}
+.pub-replies { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.pub-response .c-meta h3 { margin: 0; font-size: 14px; }
+.pub-replies .pub-confirm { margin-block: 18px; }
+.pub-confirm:empty { margin-bottom: 0; }
+.pub-editor textarea { font-family: var(--mono); }
+@media (max-width: 820px) {
+  .pub-search { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .pub-search > :first-child, .pub-search > button { grid-column: 1 / -1; }
+  .pub-pages .btn { min-height: 44px; }
+}
+@media (max-width: 490px) {
+  .pub-search { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .pub-pages .btn { padding-inline: 9px; }
+  .pub-pages .btn svg { display: none; }
+}

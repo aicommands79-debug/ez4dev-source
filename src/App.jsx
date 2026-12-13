@@ -1,6 +1,8 @@
+import { SessionProvider, useSession } from './community/session.jsx'
+import { communityRoutes, communityMeta, CommunityPage } from './community/routes.jsx'
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, ChevronDown, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronDown, Menu, Moon, ShieldCheck, Sun, X, UserRound } from 'lucide-react'
 import { tools } from './toolsRegistry.js'
 import { PixelIcon } from './PixelArt.jsx'
 import { Guide, InfoPage } from './Docs.jsx'
@@ -12,6 +14,8 @@ function Navbar({ lang, setLang, theme, setTheme }) {
   const trigger = useRef(null)
   const location = useLocation()
   const tr = lang === 'tr'
+  const {user} = useSession()
+  const inCommunity = /^\/(community|forum|submit-tool)(\/|$)/.test(location.pathname)
   const dark = theme === 'dark'
   const themeLabel = tr ? (dark ? 'Açık temaya geç' : 'Koyu temaya geç') : (dark ? 'Switch to light mode' : 'Switch to dark mode')
 
@@ -46,11 +50,16 @@ function Navbar({ lang, setLang, theme, setTheme }) {
         <div id="nav-links" className={'nav-links' + (open ? ' open' : '')} onClick={() => setOpen(false)}>
           <NavLink to="/" end>{tr ? 'Ana sayfa' : 'Home'}</NavLink>
           <NavLink to="/tools" className={location.pathname.startsWith('/tool/') ? 'active' : undefined}>{tr ? 'Araçlar' : 'Tools'}</NavLink>
-          <NavLink to="/about">{tr ? 'Hakkında' : 'About'}</NavLink>
+          <NavLink to="/community" className={inCommunity ? 'active' : undefined}>{tr ? 'Topluluk' : 'Community'}</NavLink>
+          <NavLink to="/blog">Blog</NavLink>
+          <NavLink className="mobile-privacy" to="/about">{tr ? 'Hakkında' : 'About'}</NavLink>
           <NavLink className="mobile-privacy" to="/privacy">{tr ? 'Gizlilik' : 'Privacy'}</NavLink>
         </div>
       </nav>
       <div className="header-controls flex items-center ml-auto">
+        <Link className="account-access" to={user ? '/account' : '/login'} aria-label={user ? (tr?'Hesap':'Account') : (tr?'Giriş yap':'Sign in')}>
+          <UserRound size={17}/><span>{user ? (tr?'Hesap':'Account') : (tr?'Giriş yap':'Sign in')}</span>
+        </Link>
         <div className="languages" role="group" aria-label={tr ? 'Dil' : 'Language'}>
           {['en','tr'].map(code => <button key={code} lang={code} title={code === 'en' ? 'English' : 'Türkçe'} aria-pressed={code === lang}
             onClick={() => setLang(code)}>{code.toUpperCase()}</button>)}
@@ -66,9 +75,12 @@ function Footer({ lang }) {
   const tr = lang === 'tr'
   return <footer className="site-footer">
     <div className="footer-content">
-      <p><ShieldCheck size={17}/>{tr ? 'Dosyalarınız tarayıcınızda işlenir.' : 'Your files are processed locally in your browser.'}</p>
+      <p><ShieldCheck size={17}/>{tr ? 'Yerleşik araçlar dosyaları cihazınızda işler.' : 'Built-in tools process files on your device.'}</p>
       <nav aria-label={tr ? 'Alt bağlantılar' : 'Footer'}>
         <Link to="/tools">{tr ? 'Araçlar' : 'Tools'}</Link>
+        <Link to="/community">{tr ? 'Topluluk' : 'Community'}</Link>
+        <Link to="/forum">Forum</Link>
+        <Link to="/blog">Blog</Link>
         <Link to="/about">{tr ? 'Hakkında' : 'About'}</Link>
         <Link to="/privacy">{tr ? 'Gizlilik' : 'Privacy'}</Link>
         <a href="https://github.com/aicommands79-debug/ez4dev-source">GitHub<ArrowUpRight size={14}/></a>
@@ -90,6 +102,11 @@ class WorkspaceBoundary extends Component {
   render() {
     if (!this.state.failed) return this.props.children
     const tr = this.props.lang === 'tr'
+    if (this.props.page) return <main id="main-content" tabIndex={-1} className="frame inner-page community-page">
+      <h1>{this.props.page}</h1>
+      <p role="alert">{tr ? 'Sayfa yüklenemedi. Bağlantınızı kontrol edin.' : 'Could not load the page. Check your connection.'}</p>
+      <button className="btn mt-4" onClick={() => window.location.reload()}>{tr ? 'Yeniden yükle' : 'Reload'}</button>
+    </main>
     return <div role="alert" className="tool-loading">
       <div className="text-center">
         <p>{tr ? 'Araç açılamadı. Bağlantınızı kontrol edip yeniden deneyin.' : 'Unable to open the tool. Check your connection and try again.'}</p>
@@ -158,10 +175,10 @@ export function metadata(pathname, lang) {
     },
     '/privacy': {
       title: tr ? 'Gizlilik politikası' : 'Privacy policy',
-      description: tr ? 'ez4dev dosyalarınızı nasıl işler, dil ve tema tercihlerinizi nasıl saklar?' : 'Learn how ez4dev handles local file processing, browser preferences and requests for web fonts.',
+      description: tr ? 'Yerleşik araçlar, Supabase hesapları ve topluluk verileri nasıl işlenir?' : 'Learn how ez4dev processes files locally and stores accounts and community data in Supabase.',
     },
   }
-  return tools.find(tool => path === '/tool/' + tool.slug)?.[lang] ?? pages[path] ?? {title: '404', description: summary[lang]}
+  return tools.find(tool => path === '/tool/' + tool.slug)?.[lang] ?? pages[path] ?? communityMeta(path,lang) ?? {title: '404', description: summary[lang]}
 }
 
 export default function App({initialLang = 'en', initialTheme = 'light'}) {
@@ -186,13 +203,13 @@ export default function App({initialLang = 'en', initialTheme = 'light'}) {
     }
     window.scrollTo(0,0)
   }, [pathname])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const {title, description} = metadata(pathname, lang)
     document.title = title + ' — ez4dev'
     document.querySelector('meta[name=description]').content = description
   }, [pathname, lang])
 
-  return <>
+  return <SessionProvider>
     <a className="skip-link" href="#main-content">{lang === 'tr' ? 'Ana içeriğe geç' : 'Skip to main content'}</a>
     <Navbar lang={lang} setLang={setLanguage} theme={theme} setTheme={setTheme}/>
     <Routes>
@@ -201,8 +218,10 @@ export default function App({initialLang = 'en', initialTheme = 'light'}) {
       <Route path="/tool/:slug" element={<ToolPage lang={lang}/>}/>
       <Route path="/about" element={<OtherPage lang={lang} page="about"/>}/>
       <Route path="/privacy" element={<OtherPage lang={lang} page="privacy"/>}/>
+      {communityRoutes.map(route => <Route key={route.path} path={route.path} element={
+        <WorkspaceBoundary key={pathname} lang={lang} page={route[lang].title}><CommunityPage route={route} lang={lang}/></WorkspaceBoundary>}/>)}
       <Route path="*" element={<OtherPage lang={lang} page="missing"/>}/>
     </Routes>
     <Footer lang={lang}/>
-  </>
+  </SessionProvider>
 }
