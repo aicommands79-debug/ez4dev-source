@@ -20,7 +20,7 @@ test('Trackpad zoom, keyboard panning and Fit keep the output dimensions', async
   await expect.poll(() => preview.evaluate(element => element.scrollLeft)).toBeGreaterThan(left)
   await preview.press('0')
   await expect(button(page, 'Fit')).toHaveAttribute('aria-pressed', 'true')
-  await button(page, 'Actual size (100%)').click()
+  await button(page, '100%').click()
   await expect.poll(() => scale(preview)).toBe(1)
 })
 

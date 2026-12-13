@@ -227,7 +227,7 @@ export default function ZoomPreview({
         aria-disabled={scale >= max - 0.00001} onClick={() => changeBy(1.25)}><Plus size={18}/></button>
       {!text && <button type="button" className="btn" aria-pressed={choice === 'fit'}
         onClick={() => setZoom('fit')}>{tr ? 'Sığdır' : 'Fit'}</button>}
-      {!waveform && <button type="button" className="btn" aria-label={pixelSize} title={pixelSize}
+      {!waveform && <button type="button" className="btn" title={pixelSize}
         aria-pressed={choice === 1} onClick={() => setZoom(1)}>{tr ? '%100' : '100%'}</button>}
     </div>
     <div className={`viewport zoom-view ${className}`}>
