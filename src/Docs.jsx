@@ -48,19 +48,25 @@ function About({tr}) {
   return tr ? <>
     <h1>ez4dev hakkında</h1>
     <p>ez4dev, oyun ve web geliştiricilerinin sık yaptığı küçük işler için ücretsiz tarayıcı araçları sunar. Hesap açmanız veya bir program kurmanız gerekmez.</p>
+    <h2>İhtiyacınız olan aracı bulun</h2>
+    <p><Link to="/tools">Araçlar</Link> sayfasında ada, işleve veya dosya türüne göre arayın. Kategori düğmeleriyle sonuçları daraltın. Bir araç açtığınızda üstteki menüden başka bir araca geçebilirsiniz.</p>
     <h2>Oyun görselleri ve sesleri</h2>
     <p>Bir <Link to="/tool/sprite-slicer">sprite sayfasını karelere ayırın</Link>, <Link to="/tool/pixel-art-scaler">piksel çizimini büyütün</Link> veya <Link to="/tool/tile-tester">dokunun birleşimlerini inceleyin</Link>. Ses için <Link to="/tool/retro-sfx">8 bit efekt üreticisini</Link> açıp kendi WAV dosyanızı oluşturun.</p>
     <h2>Veri ve renk</h2>
     <p><Link to="/tool/json-base64">JSON ve Base64 aracı</Link> metin verilerini düzenler ve dönüştürür. <Link to="/tool/color-palette">Renk aracı</Link> bir görselden HEX ve RGB değerlerini çıkarır, seçili iki renk arasındaki kontrastı hesaplar.</p>
+    <p><Link to="/tool/csv-json">Tabloları JSON’a dönüştürün</Link>, <Link to="/tool/text-diff">dosya sürümlerini karşılaştırın</Link> veya <Link to="/tool/markdown-preview">Markdown belgelerinizi önizleyin</Link>.</p>
     <h2>Yerel çalışma</h2>
     <p>Araçlar dosyalarınızı ve metinlerinizi kendi tarayıcınızda işler. Ayrıntılar için <Link to="/privacy">gizlilik sayfasına</Link> bakın.</p>
   </> : <>
     <h1>About ez4dev</h1>
     <p>ez4dev is a collection of free browser tools for everyday game and web development. Open a tool and try the sample, or start with your own files. No account or installation is required.</p>
+    <h2>Find a tool</h2>
+    <p>Search the <Link to="/tools">tools catalog</Link> by name, task or file type. Select a category to narrow the results. Inside a workspace, use the tool switcher to jump to another tool.</p>
     <h2>Game art and sound</h2>
     <p><Link to="/tool/sprite-slicer">Slice a sprite sheet</Link>, <Link to="/tool/pixel-art-scaler">enlarge pixel art</Link> or <Link to="/tool/tile-tester">check a texture for seams</Link>. For sound, open the <Link to="/tool/retro-sfx">8-bit effects generator</Link> to tune and save a WAV file.</p>
     <h2>Data and color</h2>
     <p>The <Link to="/tool/json-base64">JSON and Base64 formatter</Link> prepares data for reading or reuse. The <Link to="/tool/color-palette">palette tool</Link> extracts HEX and RGB values and checks the contrast between any two colors in the palette.</p>
+    <p><Link to="/tool/csv-json">Turn tables into JSON</Link>, <Link to="/tool/text-diff">compare file versions</Link> or <Link to="/tool/markdown-preview">preview a Markdown document</Link>.</p>
     <h2>Local processing</h2>
     <p>The tools process your files and text inside your browser. Read the <Link to="/privacy">privacy policy</Link> for details.</p>
   </>
@@ -70,7 +76,9 @@ function Privacy({tr}) {
   return tr ? <>
     <h1>Gizlilik politikası</h1>
     <h2>Dosyalar ve metinler</h2>
-    <p>ez4dev seçtiğiniz görselleri, yapıştırdığınız metinleri ve oluşturduğunuz sesleri tarayıcınızda işler. Bu içerikleri sunucuya göndermez. Araç değiştirdiğinizde veya sayfayı yenilediğinizde çalışmalarınız kaybolabilir. Saklamak istediğiniz sonuçları indirin veya kopyalayın.</p>
+    <p>ez4dev seçtiğiniz dosyaları, fotoğraf üst verilerini, metinleri ve sesleri tarayıcınızda işler. Bu içerikleri sunucuya göndermez. Araç değiştirdiğinizde veya sayfayı yenilediğinizde çalışmalarınız kaybolabilir. Saklamak istediğiniz sonuçları indirin veya kopyalayın.</p>
+    <p>Araç kataloğundaki aramalarınız ve filtreleriniz adres çubuğunda görünür. Bağlantıyı paylaştığınızda bu değerler de paylaşılır. Sayfayı bu adresle yüklediğinizde barındırma hizmeti bu değerleri alabilir.</p>
+    <p>Markdown önizlemesi dış görselleri yüklemez. İndirdiğiniz HTML dosyasını açarsanız tarayıcınız dosyadaki görsel adreslerine istek gönderebilir.</p>
     <h2>Tarayıcı depolaması</h2>
     <p>Dil ve tema tercihleriniz tarayıcınızın yerel depolama alanında saklanır. Bu ayarları sıfırlamak için tarayıcınızdan site verilerini temizleyebilirsiniz. Kopyala düğmeleri yalnızca isteğiniz üzerine cihazınızın panosuna yazar.</p>
     <h2>Site ve yazı tipleri</h2>
@@ -80,7 +88,9 @@ function Privacy({tr}) {
   </> : <>
     <h1>Privacy policy</h1>
     <h2>Files and text</h2>
-    <p>ez4dev processes images, pasted text and generated audio in your browser. It never sends this content to a server. Switching tools or reloading the page can clear your work. Download or copy any results you want to keep.</p>
+    <p>ez4dev processes selected files, photo metadata, text and audio in your browser. It never sends this content to a server. Switching tools or reloading the page can clear your work. Download or copy any results you want to keep.</p>
+    <p>Catalog searches and filters appear in the address bar. They are included when you share a catalog link and may reach the web host when you load that address.</p>
+    <p>The Markdown preview does not load remote images. Opening an exported HTML file can cause your browser to request the images referenced in that file.</p>
     <h2>Browser storage</h2>
     <p>Your language and theme preferences are saved in local storage. Clear site data in your browser to reset them. Copy controls write results to the device clipboard only when you request it.</p>
     <h2>Site and font requests</h2>

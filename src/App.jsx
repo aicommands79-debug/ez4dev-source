@@ -1,18 +1,13 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ChevronDown, Grid2X2, Infinity as InfinityIcon, Menu, Moon, MousePointer2, ShieldCheck, Sun, X, Zap } from 'lucide-react'
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowUpRight, ChevronDown, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react'
 import { tools } from './toolsRegistry.js'
-import { Mascot, PixelIcon } from './PixelArt.jsx'
+import { PixelIcon } from './PixelArt.jsx'
 import { Guide, InfoPage } from './Docs.jsx'
-
-
-const summary = {
-  en: 'Fast, zero-server browser utilities built for game & web developers. Your files never leave your device.',
-  tr: 'Oyun ve web geliştiricileri için tarayıcıda çalışan hızlı, sunucusuz araçlar. Dosyalarınız cihazınızdan asla ayrılmaz.',
-}
+import { Catalog, Home, summary } from './Catalog.jsx'
 
 function Navbar({ lang, setLang, theme, setTheme }) {
-  const [menu, setMenu] = useState('')
+  const [open, setOpen] = useState(false)
   const nav = useRef(null)
   const trigger = useRef(null)
   const location = useLocation()
@@ -20,13 +15,13 @@ function Navbar({ lang, setLang, theme, setTheme }) {
   const dark = theme === 'dark'
   const themeLabel = tr ? (dark ? 'Açık temaya geç' : 'Koyu temaya geç') : (dark ? 'Switch to light mode' : 'Switch to dark mode')
 
-  useEffect(() => { setMenu('') }, [location])
+  useEffect(() => { setOpen(false) }, [location])
   useEffect(() => {
-    if (!menu) return
-    function closeOutside(e) { if (!nav.current.contains(e.target)) setMenu('') }
+    if (!open) return
+    function closeOutside(e) { if (!nav.current.contains(e.target)) setOpen(false) }
     function escape(e) {
       if (e.key === 'Escape') {
-        setMenu('')
+        setOpen(false)
         trigger.current?.focus()
       }
     }
@@ -38,35 +33,22 @@ function Navbar({ lang, setLang, theme, setTheme }) {
       document.removeEventListener('focusin', closeOutside)
       document.removeEventListener('keydown', escape)
     }
-  }, [menu])
+  }, [open])
 
-  function dropdown(id, label) {
-    const open = menu === id
-    return <div className={'nav-section nav-' + id}>
-      <button className="nav-trigger" aria-expanded={open} aria-label={label} aria-controls={open ? `nav-${id}` : undefined}
-        onClick={e => {
-          trigger.current = e.currentTarget
-          setMenu(open ? '' : id)
-        }}>
-        {id === 'mobile' ? (open ? <X size={20}/> : <Menu size={20}/>) : <>{label}<ChevronDown size={14}/></>}
-      </button>
-      {open && <div className="dropdown" id={`nav-${id}`} onClick={() => setMenu('')}>
-        {id !== 'other' && tools.map(tool =>
-          <Link key={tool.slug} to={'/tool/' + tool.slug}><span className="micro text-brand">{tool.id}</span>{tool[lang].title}</Link>)}
-        {id !== 'tools' && <>
-          <Link to="/about">{tr ? 'Hakkında' : 'About'}</Link>
-          <Link to="/privacy">{tr ? 'Gizlilik' : 'Privacy'}</Link>
-        </>}
-      </div>}
-    </div>
-  }
   return <header className="site-header">
     <div className="topbar">
       <Link to="/" aria-label="ez4dev" className="logo"><span aria-hidden="true">&gt;_</span>ez4dev</Link>
-      <nav ref={nav} className="flex items-center" aria-label={tr ? 'Gezinme' : 'Navigation'}>
-        {dropdown('tools', tr ? 'Araçlar' : 'Tools')}
-        {dropdown('other', tr ? 'Diğer' : 'Other')}
-        {dropdown('mobile', tr ? 'Menü' : 'Menu')}
+      <nav ref={nav} aria-label={tr ? 'Gezinme' : 'Navigation'}>
+        <button ref={trigger} className="menu-toggle" aria-expanded={open} aria-controls="nav-links"
+          aria-label={tr ? 'Menü' : 'Menu'} onClick={() => setOpen(!open)}>
+          {open ? <X size={20}/> : <Menu size={20}/>}
+        </button>
+        <div id="nav-links" className={'nav-links' + (open ? ' open' : '')} onClick={() => setOpen(false)}>
+          <NavLink to="/" end>{tr ? 'Ana sayfa' : 'Home'}</NavLink>
+          <NavLink to="/tools" className={location.pathname.startsWith('/tool/') ? 'active' : undefined}>{tr ? 'Araçlar' : 'Tools'}</NavLink>
+          <NavLink to="/about">{tr ? 'Hakkında' : 'About'}</NavLink>
+          <NavLink className="mobile-privacy" to="/privacy">{tr ? 'Gizlilik' : 'Privacy'}</NavLink>
+        </div>
       </nav>
       <div className="header-controls flex items-center ml-auto">
         <div className="languages" role="group" aria-label={tr ? 'Dil' : 'Language'}>
@@ -80,113 +62,62 @@ function Navbar({ lang, setLang, theme, setTheme }) {
   </header>
 }
 
-function Introduction({ lang }) {
+function Footer({ lang }) {
   const tr = lang === 'tr'
-  return <div className="intro swap">
-    <Mascot />
-    <h1>{tr ? 'geliştiriciler' : 'easy for'} <span>{tr ? 'için kolay.' : 'developers.'}</span></h1>
-    <p className="lede">{summary[lang]}</p>
-    <ul className="stats">
-      <li><ShieldCheck className="text-green"/>{tr ? '%100 Yerel' : '100% Client-Side'}</li>
-      <li><Zap/>{tr ? 'Sıfır Gecikme' : 'Zero Latency'}</li>
-      <li><InfinityIcon/>{tr ? 'Hep Ücretsiz' : 'Free Forever'}</li>
-    </ul>
-  </div>
-}
-
-function Preview({ tool, lang }) {
-  const {title, description, features, input, output} = tool[lang]
-  const tr = lang === 'tr'
-  return <div className="preview swap">
-    <div className="flex items-center gap-5">
-      <div className="schematic"><PixelIcon code={tool.code} /></div>
-      <div className="micro text-brand">{tool.id} // {tool.code}</div>
+  return <footer className="site-footer">
+    <div className="footer-content">
+      <p><ShieldCheck size={17}/>{tr ? 'Dosyalarınız tarayıcınızda işlenir.' : 'Your files are processed locally in your browser.'}</p>
+      <nav aria-label={tr ? 'Alt bağlantılar' : 'Footer'}>
+        <Link to="/tools">{tr ? 'Araçlar' : 'Tools'}</Link>
+        <Link to="/about">{tr ? 'Hakkında' : 'About'}</Link>
+        <Link to="/privacy">{tr ? 'Gizlilik' : 'Privacy'}</Link>
+        <a href="https://github.com/aicommands79-debug/ez4dev-source">GitHub<ArrowUpRight size={14}/></a>
+      </nav>
     </div>
-    <h1>{title}</h1>
-    <p className="lede">{description}</p>
-    <ul className="tags">
-      {features.map(feature => <li key={feature}>{feature}</li>)}
-    </ul>
-    <dl className="formats">
-      <div><dt className="micro">{tr ? 'Girdi' : 'Input'}</dt><dd>{input}</dd></div>
-      <ArrowRight size={18} aria-hidden="true"/>
-      <div><dt className="micro">{tr ? 'Çıktı' : 'Output'}</dt><dd>{output}</dd></div>
-    </dl>
-  </div>
-}
-
-function Home({ lang }) {
-  const tr = lang === 'tr'
-  const [active, setActive] = useState(null)
-
-  useEffect(() => {
-    if (!active) return
-    function dismiss(event) {
-      if (event.key === 'Escape') setActive(null)
-    }
-    window.addEventListener('keydown', dismiss)
-    return () => window.removeEventListener('keydown', dismiss)
-  }, [active])
-
-  return <main className="home frame" id="main-content" tabIndex={-1}>
-    <section className="stage" onPointerLeave={event => { if (!event.relatedTarget?.closest?.('.tool-row')) setActive(null) }}>
-      <div className="stage-body">
-        <div className="stage-copy">
-          <div className="intro-space" aria-hidden={!!active}><Introduction lang={lang}/></div>
-          {active && <div className="preview-space"><Preview key={active.slug} tool={active} lang={lang}/></div>}
-        </div>
-        <div className="hint">
-          <MousePointer2 size={15} aria-hidden="true" />
-          <span>{tr ? 'İncelemek için sağdaki aracın üzerine gelin' : 'Hover a tool on the right to inspect'}</span>
-          <span>·</span><span>{tr ? 'Açmak için tıklayın' : 'Click to launch'}</span>
-        </div>
-      </div>
-    </section>
-    <aside className="ad-area">
-      <div className="ad-slot">{tr ? 'Reklam' : 'Advertisement'}</div>
-    </aside>
-    <section className="directory" aria-labelledby="directory-heading">
-      <header className="directory-head flex items-center justify-between">
-        <h2 id="directory-heading" className="micro flex items-center gap-2.5">
-          <Grid2X2 size={16} strokeWidth={2} className="text-brand"/>{tr ? 'Araç dizini' : 'Tool directory'}
-        </h2>
-        <span className="micro muted">{String(tools.length).padStart(2,'0')} {tr ? 'araç' : 'tools'}</span>
-      </header>
-      <ol>
-        {tools.map(tool => <li key={tool.slug}>
-          <Link to={'/tool/' + tool.slug} className={'tool-row' + (active === tool ? ' inspecting' : '')}
-            aria-describedby={`tool-${tool.id}-description`}
-            onPointerEnter={e => { if (e.pointerType !== 'touch') setActive(tool) }}
-            onPointerLeave={event => { if (!event.relatedTarget?.closest?.('.stage, .tool-row')) setActive(null) }}
-            onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setActive(tool) }}
-            onBlur={() => setActive(null)}>
-            <PixelIcon code={tool.code} />
-            <div className="row-content">
-              <div className="row-code micro"><span>{tool.id}</span><span aria-hidden="true">//</span>{tool[lang].category}</div>
-              <h3>{tool[lang].title}</h3>
-              <p id={`tool-${tool.id}-description`} className="sr-only">{tool[lang].description}</p>
-            </div>
-            <ArrowRight className="row-arrow" size={21} strokeWidth={1.65}/>
-          </Link>
-        </li>)}
-      </ol>
-    </section>
-  </main>
+  </footer>
 }
 
 function Back({lang}) {
-  return <Link to="/" className="back-link inline-flex items-center gap-2">
-    <ArrowLeft size={15} />{lang === 'tr' ? 'Dizine dön' : 'Back to index'}
+  const {state} = useLocation()
+  return <Link to={{pathname: '/tools', search: state?.catalog}} className="back-link inline-flex items-center gap-2">
+    <ArrowLeft size={15}/>{lang === 'tr' ? 'Araçlara dön' : 'Back to tools'}
   </Link>
+}
+
+class WorkspaceBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (!this.state.failed) return this.props.children
+    const tr = this.props.lang === 'tr'
+    return <div role="alert" className="tool-loading">
+      <div className="text-center">
+        <p>{tr ? 'Araç açılamadı. Bağlantınızı kontrol edip yeniden deneyin.' : 'Unable to open the tool. Check your connection and try again.'}</p>
+        <button className="action-link mt-4" onClick={() => window.location.reload()}>{tr ? 'Yeniden yükle' : 'Reload'}</button>
+      </div>
+    </div>
+  }
 }
 
 function ToolPage({lang}) {
   const {slug} = useParams()
+  const {state} = useLocation()
+  const navigate = useNavigate()
   const tool = tools.find(entry => entry.slug === slug)
   if (!tool) return <OtherPage lang={lang} page="missing"/>
   const Tool = tool.component
+  const tr = lang === 'tr'
   return <main className="frame inner-page" id="main-content" tabIndex={-1}>
-    <Back lang={lang} />
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Back lang={lang}/>
+      <label className="switcher">
+        {tr ? 'Araç değiştir' : 'Switch tool'}<ChevronDown size={15}/>
+        <select aria-label={tr ? 'Araç değiştir' : 'Switch tool'} value={slug}
+          onChange={event => navigate('/tool/' + event.target.value, { state })}>
+          {tools.map(item => <option key={item.slug} value={item.slug}>{item.id} · {item[lang].title}</option>)}
+        </select>
+      </label>
+    </div>
     <div className="tool-heading flex items-center">
       <PixelIcon code={tool.code}/>
       <div>
@@ -196,16 +127,18 @@ function ToolPage({lang}) {
     </div>
     {import.meta.env.SSR
       ? <div className="tool-loading"><p>{tool[lang].description}</p></div>
-      : <Suspense key={slug} fallback={<div className="tool-loading" role="status">{lang === 'tr' ? 'Yükleniyor…' : 'Loading…'}</div>}>
-          <Tool lang={lang}/>
-        </Suspense>}
+      : <WorkspaceBoundary key={slug} lang={lang}>
+          <Suspense fallback={<div className="tool-loading" role="status">{tr ? 'Yükleniyor…' : 'Loading…'}</div>}>
+            <Tool lang={lang}/>
+          </Suspense>
+        </WorkspaceBoundary>}
     <Guide tool={tool} lang={lang} />
   </main>
 }
 
 function OtherPage({page, lang}) {
   return <main className="frame inner-page" id="main-content" tabIndex={-1}>
-    <Back lang={lang}/>
+    <Back lang={lang} />
     <InfoPage page={page} lang={lang}/>
   </main>
 }
@@ -215,6 +148,10 @@ export function metadata(pathname, lang) {
   const tr = lang === 'tr'
   const pages = {
     '/': { title: tr ? 'Geliştirici araçları' : 'Developer tools', description: summary[lang] },
+    '/tools': {
+      title: tr ? 'Araçlar' : 'Tools',
+      description: tr ? 'Tarayıcınızda çalışan oyun, görsel, ses, metin ve web araçlarını arayın.' : 'Find browser tools for sprites, images, audio, text, game development and the web.',
+    },
     '/about': {
       title: tr ? 'Hakkında' : 'About',
       description: tr ? 'Oyun ve web geliştiricileri için ücretsiz ez4dev araçlarını tanıyın.' : 'Explore the free tools ez4dev offers for game art, sound effects, JSON, Base64 and color palettes.',
@@ -228,6 +165,7 @@ export function metadata(pathname, lang) {
 }
 
 export default function App({initialLang = 'en', initialTheme = 'light'}) {
+  const [selection, setSelection] = useState(() => Math.floor(Date.now() / 86400000))
   const [lang, setLanguage] = useState(initialLang)
   const [theme, setTheme] = useState(initialTheme)
   const {pathname} = useLocation()
@@ -258,13 +196,13 @@ export default function App({initialLang = 'en', initialTheme = 'light'}) {
     <a className="skip-link" href="#main-content">{lang === 'tr' ? 'Ana içeriğe geç' : 'Skip to main content'}</a>
     <Navbar lang={lang} setLang={setLanguage} theme={theme} setTheme={setTheme}/>
     <Routes>
-      <Route index element={<Home lang={lang}/>}/>
+      <Route index element={<Home lang={lang} selection={selection} shuffle={() => setSelection(day => day + 1)}/>}/>
+      <Route path="/tools" element={<Catalog lang={lang}/>}/>
       <Route path="/tool/:slug" element={<ToolPage lang={lang}/>}/>
       <Route path="/about" element={<OtherPage lang={lang} page="about"/>}/>
       <Route path="/privacy" element={<OtherPage lang={lang} page="privacy"/>}/>
       <Route path="*" element={<OtherPage lang={lang} page="missing"/>}/>
     </Routes>
+    <Footer lang={lang}/>
   </>
 }
-
-

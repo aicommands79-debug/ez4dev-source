@@ -1,0 +1,15 @@
+.easing-chart { position: absolute; inset: 0; }
+.easing-point {
+  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  touch-action: none; display: grid; place-items: center; cursor: grab;
+}
+.easing-point:active { cursor: grabbing; }
+.easing-point span {
+  display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--ink);
+  border-radius: 4px; background: var(--surface); color: var(--ink); font: 600 13px var(--mono);
+}
+.easing-point:is(:hover, :focus-visible, :active) span { border-color: var(--brand); color: var(--brand); }
+.easing-code {
+  padding: 10px; font: 13px/1.6 var(--mono); overflow-wrap: anywhere; user-select: all;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--well);
+}

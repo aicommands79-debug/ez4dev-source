@@ -15,7 +15,8 @@ try {
   const { tools } = await vite.ssrLoadModule('/src/toolsRegistry.js')
   const basename = vite.config.base.replace(/\/$/, '') || '/'
   const template = await readFile('dist/index.html', 'utf8')
-  for (const path of ['/', '/about', '/privacy', ...tools.map(t => '/tool/' + t.slug)]) {
+  const paths = ['/', '/tools', '/about', '/privacy', ...tools.map(t => '/tool/' + t.slug)]
+  for (const path of paths) {
     const { title, description } = metadata(path, 'en')
     const markup = renderToStaticMarkup(createElement(StaticRouter, { basename, location: basename === '/' ? path : basename + path }, createElement(App)))
     const doc = template
@@ -28,7 +29,7 @@ try {
     // Serve both /tool/example and /tool/example/ on extensionless static hosts.
     if (path !== '/') await writeFile(folder + '.html', doc)
   }
-  console.log('Generated static HTML for ' + (tools.length + 3) + ' routes.')
+  console.log('Generated static HTML for ' + paths.length + ' routes.')
 } finally {
   await vite.close()
 }

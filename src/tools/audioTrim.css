@@ -1,0 +1,18 @@
+.trim-wave { position: absolute; inset: 6% 23px; display: flex; gap: 10px; flex-direction: column; }
+.trim-plot { position: relative; flex: 1; background: var(--surface); border: 1px solid var(--line); }
+.trim-plot svg { position: absolute; inset: 0; }
+.trim-overlay { position: absolute; inset-block: 0; background: var(--well); opacity: .8; }
+.trim-edge { position: absolute; inset-block: 0; width: 2px; background: var(--brand); }
+.trim-handle {
+  position: absolute; left: -22px; display: grid; place-items: center; width: 44px;
+  height: 44px; cursor: ew-resize; touch-action: none;
+}
+.trim-handle span {
+  display: grid; place-items: center; width: 26px; height: 36px; font: 700 18px var(--mono);
+  background: var(--action); color: #fff; border-radius: 4px;
+}
+.trim-end .trim-handle { bottom: 0; }
+.trim-start .trim-handle { top: 0; }
+.trim-cursor { position: absolute; inset-block: 0; border-left: 2px solid var(--ink); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .trim-cursor { display: none; } }
+@media (forced-colors: active) { .trim-edge { background: Highlight; } }

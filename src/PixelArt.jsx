@@ -86,7 +86,130 @@ function PaletteArt() {
   </>
 }
 
-const icons = { SLICER: SpriteArt, SCALER: ScalerArt, TILES: TileArt, SFX: SoundArt, FORMATTER: CodeArt, PALETTE: PaletteArt }
+function AtlasArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M1 2h29v27H1z"/>
+    <path fill="var(--pixel-mid)" d="M2 3h16v14H2zm17 14h10v11H19z"/>
+    <path fill="#9BC8FF" d="M19 3h10v13H19zM2 18h16v10H2z"/>
+    <path fill="#fff" d="M8 5h4v2h2v2h2v2h-2v2h-2v2H8v-2H6v-2H4V9h2V7h2zM22 21h4v4h-4z"/>
+    <path fill="#1542a8" d="M23 6h2v2h2v5h-6V8h2zM5 21h10v4H5z"/>
+  </>
+}
+
+function ConvertArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M2 4h24v21H2z"/>
+    <path fill="#9BC8FF" d="M3 5h22v19H3z"/>
+    <path fill="white" d="M6 8h4v4H6z"/>
+    <path fill="#2563EB" d="M3 21h2v-2h2v-2h2v-2h3v2h2v2h2v-4h2v-2h2v-2h2v2h2v2h1v9H3z"/>
+    <path fill="var(--pixel-edge)" d="M20 18h4v2h2v2h2v2h2v2h-2v2h-2v2h-6v-3h-7v-6h7z"/>
+    <path fill="#86bdff" d="M21 19h2v2h2v2h2v1h2v1h-2v2h-2v2h-4v-3h-7v-4h7z"/>
+  </>
+}
+
+function TableArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M2 3h27v25H2z"/>
+    <path fill="#2563EB" d="M3 4h25v6H3z"/>
+    <path fill="#85bcff" d="M3 4h25v1H3zM3 11h6v16H3zm7 6h18v4H10z"/>
+    <path fill="white" d="M10 11h18v5H10zm0 11h18v5H10z"/>
+    <path fill="#153a8b" d="M3 16h25v1H3zm0 5h25v1H3zm15-10h1v16h-1z"/>
+  </>
+}
+
+function PenArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M3 2h3v1h4v1h4v1h4v1h4v5h2v3h3v3h3v4h-3v3h-3v3h-3v3h-4v-3h-3v-3h-4v-2H6v-4H5v-4H4v-4H3z"/>
+    <path fill="#75b3ff" d="M5 4h4v1h4v1h4v1h4v6h2v2h1v2h-3v2h-2v2h-2v2h-3v-2H7v-4H6v-4H5z"/>
+    <path fill="#2563eb" d="M7 9h2v2h2v2h3v2h2v4h2v1h-2v2h-2v-2H8v-4H7zM16 24l9-9 4 4-10 10-4-4z"/>
+    <path fill="#102959" d="M5 5h2v2h2v2h2v2h6v6h-6v-4h-1v-2H8V9H6V7H5z"/>
+    <path fill="white" d="M13 13h2v2h-2zM17 24l8-8 1 1-8 8z"/>
+  </>
+}
+
+function DiffArt() {
+  return [0,1].map(n => <g key={n} transform={'translate(1 ' + (3+n*13) + ')'}>
+    <path fill="var(--pixel-edge)" d="M0 0h29v12H0z"/>
+    <path fill={n ? '#2563EB' : '#8ec4ff'} d="M1 1h27v10H1z"/>
+    <path fill={n ? 'white' : '#112858'} d="M3 5h8v2H3zm11-1h11v1H14zm0 3h7v1h-7z"/>
+    {!!n && <path fill="white" d="M6 2h2v8H6z"/>}
+  </g>)
+}
+
+function CurveArt() {
+  return <>
+    <path fill="#80b6ff" d="M5 8h1v17H5zm20-4h1v18h-1z"/>
+    <path fill="var(--pixel-mid)" d="M4 24h4v-2h2v-3h2v-3h2v-4h2V9h3V6h4V4h4v3h-3v2h-4v3h-2v3h-2v4h-2v3h-2v3h-2v2H4z"/>
+    {[ [2,22],[22,2],[3,6],[23,20] ].map(([x,y],i) => <g key={x} transform={`translate(${x} ${y})`}>
+      <rect width={i<2?7:5} height={i<2?7:5} fill="var(--pixel-edge)"/>
+      <rect x="1" y="1" width={i<2?5:3} height={i<2?5:3} fill={i<2?'#2563EB':'#9bc8ff'}/>
+    </g>)}
+  </>
+}
+
+function TrimArt() {
+  return <>
+    <path fill="var(--pixel-pale)" d="M5 5h21v21H5z"/>
+    <path fill="var(--pixel-mid)" d="M5 12h2v7H5zm3-4h2v15H8zm3-3h2v21h-2zm3 6h2v9h-2zm3 2h2v5h-2zm3-5h2v15h-2zm3 3h2v9h-2z"/>
+    <path fill="#183d91" d="M1 2h6v2H4v23h3v2H1zm29 0v27h-6v-2h3V4h-3V2z"/>
+    <path fill="#79b4ff" d="M1 2h1v27H1zm28 0h1v27h-1z"/>
+  </>
+}
+
+function MapArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M1 6l10-4 9 4 10-4v23l-10 4-9-4-10 4z"/>
+    <path fill="#97c5ff" d="M2 7l9-4v21l-9 4zM20 7l9-4v21l-9 4z"/>
+    <path fill="#3678ee" d="M11 3l9 4v21l-9-4z"/>
+    <path fill="#143473" d="M13 8h6v2h2v6h-2v2h-2v3h-2v-3h-2v-2h-2v-6h2zM4 21h3v2H4zm3-3h2v2H7zm15 2h3v2h-3zm3-3h2v2h-2z"/>
+    <path fill="white" d="M14 11h4v4h-4z"/>
+  </>
+}
+
+function MarkdownArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M0 5h31v21H0z"/>
+    <path fill="#2563eb" d="M1 6h29v19H1z"/>
+    <path fill="#91c2ff" d="M1 6h29v2H1z"/>
+    <path fill="white" d="M4 10h3v2h2v2h2v-2h2v-2h3v11h-3v-6h-1v2H8v-2H7v6H4zm17 0h4v6h3v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h3z"/>
+  </>
+}
+
+function QrArt() {
+  return <>
+    {[[2,2],[18,2],[2,18]].map(([x,y],i) => <g key={i} transform={`translate(${x} ${y})`}>
+      <path fill="var(--pixel-mid)" d="M0 0h11v11H0z"/>
+      <path fill="var(--surface)" d="M2 2h7v7H2z"/>
+      <path fill="var(--pixel-mid)" d="M4 4h3v3H4z"/>
+    </g>)}
+    <path fill="var(--pixel-mid)" d="M14 2h2v5h-2zm0 9h2v5h-2zM2 14h6v2H2zm8 0h2v2h-2zm8 0h6v2h-6zm8 0h3v6h-3zm-12 4h4v4h-2v3h-2zm6 0h4v6h-6v-2h2zm-6 9h6v2h-6zm8-1h4v-4h3v7h-7z"/>
+  </>
+}
+
+function CameraArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M1 7h7V4h2V2h11v2h2v3h7v20H1z"/>
+    <path fill="#2563EB" d="M2 8h7V5h2V3h9v2h2v3h7v18H2z"/>
+    <path fill="#8bc3ff" d="M2 8h27v3H2zm9-5h9v2h-9z"/>
+    <path fill="#102958" d="M10 10h11v2h2v10h-2v2H10v-2H8V12h2z"/>
+    <path fill="#9bc8ff" d="M12 12h7v2h2v6h-2v2h-7v-2h-2v-6h2z"/>
+    <path fill="#2563eb" d="M13 14h5v6h-5z"/>
+    <path fill="white" d="M12 13h3v3h-3zm12-4h3v2h-3z"/>
+  </>
+}
+
+function RegexArt() {
+  return <>
+    <path fill="var(--pixel-edge)" d="M2 19h9v9H2zM17 2h6v6h6v6h-5v2h2v2h2v3h-2v2h-3v-2h-2v-2h-2v2h-2v2h-3v-2h-2v-3h2v-2h2v-2h-5V8h6z"/>
+    <path fill="#2563EB" d="M3 20h7v7H3zM18 3h4v6h6v4h-6v3h2v2h2v3h-3v-2h-2v-2h-2v2h-2v2h-3v-3h2v-2h2v-3h-6V9h6z"/>
+    <path fill="#93c5ff" d="M3 20h7v2H3zM18 3h4v1h-4zm-6 6h16v1H12z"/>
+  </>
+}
+
+const icons = {
+  ATLAS: AtlasArt, CONVERT: ConvertArt, CSV: TableArt, SVG: PenArt, DIFF: DiffArt,
+  EASING: CurveArt, TRIM: TrimArt, MAP: MapArt, MD: MarkdownArt, QR: QrArt, EXIF: CameraArt, REGEX: RegexArt,
+  SLICER: SpriteArt, SCALER: ScalerArt, TILES: TileArt, SFX: SoundArt, FORMATTER: CodeArt, PALETTE: PaletteArt }
 
 export function PixelIcon({ code }) {
   const Art = icons[code] ?? CodeArt

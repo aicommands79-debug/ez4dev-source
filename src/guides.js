@@ -1,5 +1,12 @@
+import { mediaGuides } from './mediaGuides.js'
+import { dataGuides } from './dataGuides.js'
+import { interactiveGuides } from './interactiveGuides.js'
+
 // Guide text is kept separate so the directory can load without the workbench code.
 export const guides = {
+  ...mediaGuides,
+  ...dataGuides,
+  ...interactiveGuides,
   'sprite-slicer': {
     en: {
       steps: [

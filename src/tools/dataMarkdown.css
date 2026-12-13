@@ -1,0 +1,19 @@
+.md-preview > * + * { margin-top: .9em; }
+.md-preview h3 { margin-top: 1em; font-size: 1.15em; }
+.md-preview h3:first-child { margin-top: 0; }
+.md-preview .md-h1 { font-size: 1.9em; }
+.md-preview .md-h2 { font-size: 1.4em; }
+.md-preview :is(.md-h4,.md-h5,.md-h6) { font-size: 1em; }
+.md-preview code {
+  font: .92em/1.65 var(--mono); background: var(--well); border-radius: 4px;
+  padding: .15em .32em;
+}
+.md-preview pre { background: var(--well); border: 1px solid var(--line); border-radius: 4px; padding: 1em; }
+.md-preview pre code { padding: 0; }
+.md-preview blockquote { border-left: 2px solid var(--brand); padding-left: 1em; color: var(--muted); }
+.md-preview ol { list-style: decimal; }
+.md-preview ul { list-style: disc; }
+.md-preview ol, .md-preview ul { padding-left: 1.4em; }
+.md-preview hr { border-color: var(--line); }
+.md-preview .md-link { color: var(--brand); text-decoration: underline; }
+.md-preview .md-image { font: .9em var(--mono); color: var(--muted); }

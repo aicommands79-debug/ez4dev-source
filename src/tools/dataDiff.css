@@ -1,0 +1,17 @@
+.line-changes {
+  padding-block: 12px; font: calc(.8125rem * var(--preview-zoom, 1))/1.75 var(--mono);
+}
+.delta-line {
+  display: grid; grid-template-columns: 4ch 4ch 1ch minmax(8ch, 1fr); gap: .7ch;
+  padding-inline: 1ch;
+}
+.delta-line[data-sign="+"] { background: color-mix(in srgb, var(--green) 11%, var(--surface)); }
+.delta-line[data-sign="-"] { background: color-mix(in srgb, var(--error) 10%, var(--surface)); }
+.delta-line span:not(:last-child) {
+  text-align: right; font-size: .85em; align-self: baseline; user-select: none;
+  color: color-mix(in srgb, var(--ink) 22%, var(--muted));
+}
+.delta-line span:last-child { white-space: pre-wrap; overflow-wrap: anywhere; }
+.delta-line b { user-select: none; }
+.delta-line[data-sign="+"] b { color: color-mix(in srgb, var(--green), var(--ink) 65%); }
+.delta-line[data-sign="-"] b { color: var(--error); }
