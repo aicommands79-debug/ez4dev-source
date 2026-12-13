@@ -155,7 +155,7 @@ function Home({ lang }) {
       <ol>
         {tools.map(tool => <li key={tool.slug}>
           <Link to={'/tool/' + tool.slug} className={'tool-row' + (active === tool ? ' inspecting' : '')}
-            aria-labelledby={`tool-${tool.id}-title`} aria-describedby={`tool-${tool.id}-description`}
+            aria-describedby={`tool-${tool.id}-description`}
             onPointerEnter={e => { if (e.pointerType !== 'touch') setActive(tool) }}
             onPointerLeave={event => { if (!event.relatedTarget?.closest?.('.stage, .tool-row')) setActive(null) }}
             onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setActive(tool) }}
@@ -163,7 +163,7 @@ function Home({ lang }) {
             <PixelIcon code={tool.code} />
             <div className="row-content">
               <div className="row-code micro"><span>{tool.id}</span><span aria-hidden="true">//</span>{tool[lang].category}</div>
-              <h3 id={`tool-${tool.id}-title`}>{tool[lang].title}</h3>
+              <h3>{tool[lang].title}</h3>
               <p id={`tool-${tool.id}-description`} className="sr-only">{tool[lang].description}</p>
             </div>
             <ArrowRight className="row-arrow" size={21} strokeWidth={1.65}/>

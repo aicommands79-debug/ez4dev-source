@@ -209,6 +209,7 @@ export default function ZoomPreview({
   const zoomOut = tr ? 'Uzaklaştır' : 'Zoom out'
   const zoomIn = tr ? 'Yakınlaştır' : 'Zoom in'
   const pixelSize = tr ? 'Gerçek boyut (%100)' : 'Actual size (100%)'
+  const percentage = Math.max(1, Math.round(scale * 100))
   const previewName = tr ? `${label} alanı` : `${label} area`
   const previewHint = tr
     ? 'İki parmakla veya Ctrl ve fare tekerleğiyle yakınlaştırın. + ve − tuşları yakınlaştırır, oklar kaydırır, 0 görünümü sıfırlar.'
@@ -218,13 +219,16 @@ export default function ZoomPreview({
     <div className="zoom-tools" role="group" aria-label={tr ? 'Önizleme yakınlaştırma' : 'Preview zoom'}>
       <button type="button" className="btn icon-only" aria-label={zoomOut} title={zoomOut}
         aria-disabled={scale <= min + 0.00001} onClick={() => changeBy(0.8)}><Minus size={18}/></button>
-      <span className="zoom-percent" aria-label={tr ? 'Yakınlaştırma yüzdesi' : 'Zoom percentage'}>{Math.max(1, Math.round(scale * 100))}%</span>
+      <span className="zoom-percent">
+        <span className="sr-only">{tr ? 'Yakınlaştırma yüzdesi ' : 'Zoom percentage '}</span>
+        {tr ? '%' + percentage : percentage + '%'}
+      </span>
       <button type="button" className="btn icon-only" aria-label={zoomIn} title={zoomIn}
         aria-disabled={scale >= max - 0.00001} onClick={() => changeBy(1.25)}><Plus size={18}/></button>
       {!text && <button type="button" className="btn" aria-pressed={choice === 'fit'}
         onClick={() => setZoom('fit')}>{tr ? 'Sığdır' : 'Fit'}</button>}
       {!waveform && <button type="button" className="btn" aria-label={pixelSize} title={pixelSize}
-        aria-pressed={choice === 1} onClick={() => setZoom(1)}>100%</button>}
+        aria-pressed={choice === 1} onClick={() => setZoom(1)}>{tr ? '%100' : '100%'}</button>}
     </div>
     <div className={`viewport zoom-view ${className}`}>
       <div ref={frameRef} className={`zoom-scroll zoom-${kind}`} role="region" aria-label={previewName}
