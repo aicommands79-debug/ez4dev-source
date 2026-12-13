@@ -2,17 +2,21 @@ import NumberField from '../NumberField.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { Workbench, useImage } from '../Workbench.jsx'
+import { useHistory } from '../useHistory.js'
 import { ImagePreview, dimensions, useImageKeys } from './imageTools.jsx'
 import { sunset } from './imageDemos.js'
 import { contrast, formatColor, luminance, sampleColors } from './colors.js'
 
-function ColorPicker({ label, colors, color, onChange }) {
+function ColorPicker({ label, customLabel, colors, color, onChange }) {
+  const gesture = useRef(null)
   return (
     <div className="field">
       <span className="label">{label}</span>
       <span className="palette-select">
-        <input type="color" aria-label={label + ' HEX'} value={color}
-          onChange={event => onChange(event.target.value.toUpperCase())}/>
+        <input type="color" aria-label={customLabel} title={customLabel} value={color}
+          onFocus={() => { gesture.current = Symbol() }}
+          onClick={() => { gesture.current = Symbol() }}
+          onChange={event => onChange(event.target.value.toUpperCase(), gesture.current)}/>
         <select aria-label={label} value={color} onChange={event => onChange(event.target.value)}>
           {(colors.includes(color) ? colors : [color, ...colors]).map(entry => <option key={entry}>{entry}</option>)}
         </select>
@@ -21,9 +25,8 @@ function ColorPicker({ label, colors, color, onChange }) {
   )
 }
 
-function Contrast({ palette, t }) {
-  const [ink, setInk] = useState(null)
-  const [paper, setPaper] = useState(null)
+function Contrast({ palette, history, t }) {
+  const { ink, paper } = history.value
   const colors = [...new Set([...palette, '#FFFFFF', '#000000'])]
   const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
   const fg = ink ?? sorted[0]
@@ -34,11 +37,13 @@ function Contrast({ palette, t }) {
   return (
     <div className="field">
       <div className="palette-pickers">
-        <ColorPicker label={t('Text', 'Yazı')} colors={colors} color={fg} onChange={setInk} />
-        <ColorPicker label={t('Background', 'Arka plan')} colors={colors} color={bg} onChange={setPaper} />
+        <ColorPicker label={t('Text', 'Yazı')} customLabel={t('Custom text color', 'Özel yazı rengi')} colors={colors} color={fg}
+          onChange={(next, group) => history.update({ ink: next }, group)} />
+        <ColorPicker label={t('Background', 'Arka plan')} customLabel={t('Custom background color', 'Özel arka plan rengi')} colors={colors} color={bg}
+          onChange={(next, group) => history.update({ paper: next }, group)} />
       </div>
       <div className="image-line palette-contrast" aria-live="polite">
-        <span className="palette-sample" style={{ color: fg, backgroundColor: bg }}>Aa</span>
+        <span className="palette-sample" aria-hidden="true" style={{ color: fg, backgroundColor: bg }}>Aa</span>
         <span>
           <strong>{ratio.toFixed(2)}:1</strong>
           <span className="muted image-help">{t('Text contrast', 'Yazı kontrastı')}</span>
@@ -53,8 +58,8 @@ export default function Palette({ lang }) {
   const t = (en, tr) => lang === 'tr' ? tr : en
   const demo = useMemo(sunset, [])
   const image = useImage(demo, lang)
-  const [count, setCount] = useState(6)
-  const [format, setFormat] = useState('HEX')
+  const history = useHistory({ count: 6, format: 'HEX', ink: null, paper: null })
+  const { count, format } = history.value
   const [copied, setCopied] = useState(null)
   const [manual, setManual] = useState('')
   const timer = useRef(null)
@@ -86,7 +91,8 @@ export default function Palette({ lang }) {
   useImageKeys({ c: () => copy() })
   return (
     <Workbench lang={lang} image={image} title={label} meta={dimensions(image.source)}
-      className="checker"
+      className="checker" history={history}
+      preview={{ width: image.source?.width, height: image.source?.height }}
       toolbar={palette.length ? (
         <div className={'palette-swatches ' + (format === 'RGB' ? 'palette-rgb' : '')}>
           {palette.map(color => {
@@ -102,13 +108,13 @@ export default function Palette({ lang }) {
         </div>
       ) : <span className="muted">{t('No visible pixels', 'Görünür piksel yok')}</span>}
       controls={<>
-        <NumberField label={t('Maximum colors', 'En fazla renk')} min={2} max={32}
-          value={count} onChange={setCount} slider />
+        <NumberField lang={lang} label={t('Maximum colors', 'En fazla renk')} min={2} max={32}
+          value={count} onChange={(next, group) => history.update({ count: next }, group)} slider />
         <div className="field">
           <div className="segmented" role="group" aria-label={t('Color format', 'Renk biçimi')}>
             {['HEX', 'RGB'].map(type => (
               <button key={type} className={type === format ? 'active' : ''} aria-pressed={type === format}
-                onClick={() => setFormat(type)}>
+                onClick={() => history.update({ format: type })}>
                 {type}
               </button>
             ))}
@@ -117,6 +123,11 @@ export default function Palette({ lang }) {
             {copied === 'all' ? <Check size={16} /> : <Copy size={16} />}
             {copied === 'all' ? t('Copied', 'Kopyalandı') : t('Copy palette', 'Paleti kopyala')}
           </button>
+          <span className="sr-only" role="status">
+            {copied && copied !== 'error' && (copied === 'all'
+              ? t('Palette copied.', 'Palet kopyalandı.')
+              : t(`${formatColor(copied, format)} copied.`, `${formatColor(copied, format)} kopyalandı.`))}
+          </span>
           {copied === 'error' && <label className="field">
             <span className="error" role="alert">
               {t('Clipboard access denied. Select and copy the value below.',
@@ -125,10 +136,10 @@ export default function Palette({ lang }) {
             <textarea readOnly value={manual} onFocus={event => event.target.select()} />
           </label>}
         </div>
-        {!!palette.length && <Contrast key={palette.join()} palette={palette} t={t} />}
+        {!!palette.length && <Contrast palette={palette} history={history} t={t} />}
       </>}
     >
-      <ImagePreview source={image.source} label={label} />
+      {view => <ImagePreview source={image.source} label={label} view={view} />}
     </Workbench>
   )
 }

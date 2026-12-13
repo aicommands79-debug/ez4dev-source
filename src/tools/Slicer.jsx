@@ -2,20 +2,15 @@ import NumberField from '../NumberField.jsx'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, Pause, Play, StepBack, StepForward } from 'lucide-react'
 import { Workbench, useImage, download, canvasBlob } from '../Workbench.jsx'
+import { useHistory } from '../useHistory.js'
+import { ImagePreview } from './imageTools.jsx'
 import { drawFrame, frameAt, measure, exportSheet } from './slicerFrames.js'
 import { makeDemoSheet } from './slicerDemo.js'
 import './slicer.css'
 
-function Sheet({ source, layout, index, select, t }) {
-  const canvas = useRef(null)
+function Sheet({ source, layout, index, select, t, view }) {
   const width = source.naturalWidth || source.width
   const height = source.naturalHeight || source.height
-  useLayoutEffect(() => {
-    const ctx = canvas.current.getContext('2d')
-    ctx.imageSmoothingEnabled = false
-    ctx.clearRect(0, 0, width, height)
-    ctx.drawImage(source, 0, 0)
-  }, [source, width, height])
 
   const lines = useMemo(() => {
     if (layout.error) return ''
@@ -49,10 +44,8 @@ function Sheet({ source, layout, index, select, t }) {
   }
 
   return (
-    <div className="slicer-fit">
-      <div className="slicer-sheet" style={{ width: `min(100cqw, ${100 * width / height}cqh)` }}>
-        <canvas ref={canvas} width={width} height={height}
-          aria-label={t('Sprite sheet', 'Sprite sayfası')} />
+    <div className="slicer-sheet">
+        <ImagePreview source={source} view={view} label={t('Sprite sheet image', 'Sprite sayfası görseli')} />
         {!layout.error && (
           <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true"
             onClick={chooseFrame} shapeRendering="crispEdges">
@@ -62,12 +55,11 @@ function Sheet({ source, layout, index, select, t }) {
               vectorEffect="non-scaling-stroke"/>
           </svg>
         )}
-      </div>
     </div>
   )
 }
 
-function Playback({ source, layout, index, playing, toggle, step, save, busy, t }) {
+function Playback({ source, layout, index, playing, toggle, step, select, save, busy, lang, t }) {
   const canvas = useRef(null)
   const { w = 1, h = 1, count = 0 } = layout
   const ratio = Math.min(1, 512 / Math.max(w, h))
@@ -77,7 +69,8 @@ function Playback({ source, layout, index, playing, toggle, step, save, busy, t 
   }, [source, layout, index, count])
 
   const handleKey = useEffectEvent(event => {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+        !event.target.closest?.('.workbench') ||
         event.target.closest?.('input, textarea, select, [contenteditable], [role="menu"]')) return
     if (event.code === 'Space' && !event.target.closest?.('button, a, summary')) {
       event.preventDefault()
@@ -100,7 +93,7 @@ function Playback({ source, layout, index, playing, toggle, step, save, busy, t 
     <div className="slicer-preview">
       <div className="slicer-frame checker">
         {count > 0 && <canvas ref={canvas} width={Math.max(1, Math.round(w * ratio))}
-          height={Math.max(1, Math.round(h * ratio))} aria-label={t('Frame preview', 'Kare önizlemesi')}/>}
+          height={Math.max(1, Math.round(h * ratio))} role="img" aria-label={t('Frame preview', 'Kare önizlemesi')}/>}
       </div>
       <div className="slicer-transport">
         <div className="micro muted">
@@ -116,9 +109,13 @@ function Playback({ source, layout, index, playing, toggle, step, save, busy, t 
             aria-label={t('Next frame', 'Sonraki kare')}><StepForward size={16}/></button>
         </div>
       </div>
-      <button className="btn slicer-save" title={t('Download current frame', 'Geçerli kareyi indir')}
-        aria-label={t('Download current frame as PNG', 'Geçerli kareyi PNG olarak indir')}
-        disabled={busy || !count} onClick={save}><Download size={15}/> PNG</button>
+      <div className="slicer-frame-actions">
+        {count > 1 && <NumberField lang={lang} label={t('Go to frame', 'Kareye git')}
+          value={index + 1} max={count} onChange={next => select(next - 1)} />}
+        <button className="btn" title={t('Download current frame', 'Geçerli kareyi indir')}
+          aria-label={t('Download current frame as PNG', 'Geçerli kareyi PNG olarak indir')}
+          disabled={busy || !count} onClick={save}><Download size={15}/> PNG</button>
+      </div>
     </div>
   )
 }
@@ -137,8 +134,10 @@ export default function Slicer({ lang }) {
   const [demo] = useState(makeDemoSheet)
   const image = useImage(demo, lang)
   const { source, name } = image
-  const [settings, setSettings] = useState(() => initialSettings(source, source === demo))
-  const [fps, setFps] = useState(8)
+  const history = useHistory({ ...initialSettings(source, source === demo), fps: 8 })
+  const settings = history.value
+  const { fps } = settings
+  const { reset } = history
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [progress, setProgress] = useState(null)
@@ -146,12 +145,12 @@ export default function Slicer({ lang }) {
   const job = useRef(null)
 
   useLayoutEffect(() => {
-    setSettings(initialSettings(source, source === demo))
+    reset(value => ({ ...initialSettings(source, source === demo), fps: value.fps }))
     setIndex(0)
     setProgress(null)
     setFailed(false)
     return () => job.current?.abort()
-  }, [source, demo])
+  }, [source, demo, reset])
 
   const layout = useMemo(() => source && measure(source, settings), [source, settings])
   const count = layout?.count || 0
@@ -170,8 +169,8 @@ export default function Slicer({ lang }) {
     setIndex(i)
   }
 
-  function update(patch) {
-    setSettings({ ...settings, ...patch })
+  function update(patch, group) {
+    history.update(patch, group)
     if (!patch.mode || !valid) setIndex(0)
     setFailed(false)
   }
@@ -183,17 +182,8 @@ export default function Slicer({ lang }) {
   }
 
   function numberField(key, label, min = 0) {
-    return (
-      <label className="field">
-        <span className="label">{label}</span>
-        <input type="number" min={min} max={65535} disabled={busy} value={settings[key]}
-          onChange={e => {
-            const { value } = e.target
-            update({ [key]: value === '' ? '' : Math.min(65535, Math.max(min, Math.trunc(Number(value)))) })
-          }}
-          onBlur={() => settings[key] === '' && update({ [key]: min })}/>
-      </label>
-    )
+    return <NumberField lang={lang} label={label} min={min} max={65535} disabled={busy}
+      value={settings[key]} onChange={(next, group) => update({ [key]: next }, group)} stacked />
   }
 
   async function save(type) {
@@ -229,7 +219,7 @@ export default function Slicer({ lang }) {
   const size = settings.mode === 'size'
   const controls = (
     <>
-      <div className="segmented">
+      <div className="segmented" role="group" aria-label={t('Slicing mode', 'Kesim modu')}>
         <button className={!size ? 'active' : ''} disabled={busy} aria-pressed={!size} onClick={() => setMode('grid')}>
           {t('Grid', 'Izgara')}
         </button>
@@ -250,8 +240,8 @@ export default function Slicer({ lang }) {
       {layout?.trimmed && <p className="muted text-xs">
         {t('Only complete frames are exported. Extra edge pixels are ignored.', 'Yalnızca tam kareler alınır. Kenardaki fazla pikseller atlanır.')}
       </p>}
-      <NumberField label={t('Playback speed', 'Oynatma hızı')} max={30} value={fps}
-        onChange={setFps} unit="FPS" slider disabled={busy} />
+      <NumberField lang={lang} label={t('Playback speed', 'Oynatma hızı')} max={30} value={fps}
+        onChange={(next, group) => history.update({ fps: next }, group)} unit="FPS" slider disabled={busy} />
       <div className="slicer-export grid grid-cols-2 gap-2">
         <button className="btn primary" disabled={!valid || busy} onClick={() => save('zip')}>
           <Download size={16}/> {t('Download ZIP', 'ZIP indir')}
@@ -266,14 +256,15 @@ export default function Slicer({ lang }) {
   )
 
   return (
-    <Workbench lang={lang} image={image} className="checker"
+    <Workbench lang={lang} image={image} className="checker" history={history} historyDisabled={busy}
+      preview={{ width: source?.width || 1, height: source?.height || 1 }}
       title={t('Sprite sheet', 'Sprite sayfası')}
       meta={valid ? `${layout.w} × ${layout.h} px · ${count} ${t(count === 1 ? 'frame' : 'frames', 'kare')}` : ''}
       controls={controls}
       toolbar={source && <Playback source={source} layout={layout} index={current} busy={busy}
         playing={playing && count > 1} toggle={() => setPlaying(on => !on)} step={dir => select((current + dir + count) % count)}
-        save={() => save('png')} t={t}/>}>
-      {source && <Sheet source={source} layout={layout} index={current} select={select} t={t}/>}
+        select={select} save={() => save('png')} lang={lang} t={t}/>}>
+      {view => <Sheet source={source} layout={layout} index={current} select={select} t={t} view={view}/>}
     </Workbench>
   )
 }

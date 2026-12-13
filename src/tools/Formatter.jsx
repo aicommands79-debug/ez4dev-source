@@ -2,6 +2,7 @@ import NumberField from '../NumberField.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, ArrowRightToLine, Check, Copy, Download, RotateCcw, Trash2 } from 'lucide-react'
 import { Workbench, download } from '../Workbench.jsx'
+import { useHistory } from '../useHistory.js'
 import { decodeBase64, encodeBase64, serializeJSON } from './textTransforms.js'
 import './formatter.css'
 
@@ -35,10 +36,10 @@ function HighlightedJSON({ text }) {
 function Output({ text, json, label }) {
   const lines = text.split('\n', 1001)
   if (text.length > 50000 || lines.length > 1000) {
-    return <pre className="fmt-output" tabIndex={0} aria-label={label}>{text}</pre>
+    return <pre className="fmt-output" aria-label={label}>{text}</pre>
   }
   return (
-    <pre className="fmt-output fmt-numbered" tabIndex={0} aria-label={label}>
+    <pre className="fmt-output fmt-numbered" aria-label={label}>
       {lines.map((line, i) => (
         <span className="fmt-line" key={i} data-index={i + 1}>
           {json ? <HighlightedJSON text={line} /> : line}{i === lines.length - 1 ? '' : '\n'}
@@ -50,13 +51,12 @@ function Output({ text, json, label }) {
 
 export default function Formatter({ lang }) {
   const t = (en, tr) => lang === 'tr' ? tr : en
-  const [source, setSource] = useState(example)
-  const [mode, setMode] = useState('format')
-  const [spaces, setSpaces] = useState(2)
-  const [tabs, setTabs] = useState(false)
+  const history = useHistory({ source: example, mode: 'format', spaces: 2, tabs: false })
+  const { source, mode, spaces, tabs } = history.value
   const indent = tabs ? '\t' : ' '.repeat(spaces)
   const [copyStatus, setCopyStatus] = useState('')
   const input = useRef(null)
+  const typing = useRef(null)
   const json = mode === 'format' || mode === 'minify'
   const result = useMemo(() => convert(source, mode, indent), [source, mode, indent])
   const valid = Boolean(result.text)
@@ -93,9 +93,20 @@ export default function Formatter({ lang }) {
     download(new Blob([output], { type: type + ';charset=utf-8' }), filename)
   }
 
+  function editSource(event) {
+    const now = performance.now()
+    const type = event.nativeEvent.inputType
+    const continuous = type === 'insertText' || type === 'deleteContentBackward' || type === 'deleteContentForward'
+    const group = continuous && typing.current?.type === type && now - typing.current.time < 700
+      ? typing.current.group : Symbol()
+    typing.current = { time: now, type, group }
+    history.update({ source: event.target.value }, group)
+  }
+
   useEffect(() => {
     function onKey(event) {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.defaultPrevented) return
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.defaultPrevented ||
+          event.isComposing || !event.target.closest?.('.workbench')) return
       if (event.key === 'Enter') {
         event.preventDefault()
         if (!event.repeat) copyOutput()
@@ -114,17 +125,17 @@ export default function Formatter({ lang }) {
         <span className="label">{t('Operation', 'İşlem')}</span>
         <div className="fmt-modes">
           <span className="micro muted">JSON</span>
-          <div className="segmented">
+          <div className="segmented" role="group" aria-label={t('JSON operations', 'JSON işlemleri')}>
             {['format', 'minify'].map(key => (
-              <button key={key} className={mode === key ? 'active' : ''} aria-pressed={mode === key} onClick={() => setMode(key)}>
+              <button key={key} className={mode === key ? 'active' : ''} aria-pressed={mode === key} onClick={() => history.update({ mode: key })}>
                 {key === 'format' ? t('Format', 'Biçimlendir') : t('Minify', 'Küçült')}
               </button>
             ))}
           </div>
           <span className="micro muted">Base64</span>
-          <div className="segmented">
+          <div className="segmented" role="group" aria-label={t('Base64 operations', 'Base64 işlemleri')}>
             {['encode', 'decode'].map(key => (
-              <button key={key} className={mode === key ? 'active' : ''} aria-pressed={mode === key} onClick={() => setMode(key)}>
+              <button key={key} className={mode === key ? 'active' : ''} aria-pressed={mode === key} onClick={() => history.update({ mode: key })}>
                 {key === 'encode' ? t('Encode', 'Kodla') : t('Decode', 'Çöz')}
               </button>
             ))}
@@ -133,13 +144,12 @@ export default function Formatter({ lang }) {
       </div>
       {mode === 'format' && (
         <div className="field">
-          <NumberField label={t('Indentation', 'Girinti')} max={16} value={spaces} disabled={tabs}
-            unit={t('spaces', 'boşluk')} onChange={setSpaces} />
-          <div className="segmented fmt-indent">
+          <NumberField lang={lang} label={t('Indentation', 'Girinti')} max={16} value={spaces} disabled={tabs}
+            unit={t('spaces', 'boşluk')} onChange={(next, group) => history.update({ spaces: next }, group)} />
+          <div className="segmented fmt-indent" role="group" aria-label={t('Indentation presets', 'Hazır girintiler')}>
             {[['  ', t('2 spaces', '2 boşluk')], ['    ', t('4 spaces', '4 boşluk')], ['\t', t('Tab', 'Sekme')]].map(([value, label]) => (
               <button key={value} className={indent === value ? 'active' : ''} aria-pressed={indent === value} onClick={() => {
-                setTabs(value === '\t')
-                if (value !== '\t') setSpaces(value.length)
+                history.update(value === '\t' ? { tabs: true } : { tabs: false, spaces: value.length })
               }}>
                 {label}
               </button>
@@ -151,21 +161,20 @@ export default function Formatter({ lang }) {
         <div className="flex items-center justify-between">
           <label htmlFor="formatter-source" className="label">{t('Input', 'Girdi')}</label>
           <button className="fmt-clear" onClick={() => {
-            setSource(source ? '' : mode === 'decode' ? encodeBase64(example) : example)
+            history.update({ source: source ? '' : mode === 'decode' ? encodeBase64(example) : example })
             input.current.focus()
           }}>
             {source ? <><Trash2 size={13} />{t('Clear', 'Temizle')}</> : <><RotateCcw size={13} />{t('Example', 'Örnek')}</>}
           </button>
         </div>
-        <textarea id="formatter-source" ref={input} className="fmt-input" value={source}
+        <textarea id="formatter-source" ref={input} className="fmt-input" value={source} data-tool-history
           spellCheck="false" autoCapitalize="off" autoCorrect="off" autoComplete="off"
           aria-invalid={Boolean(result.error)} aria-describedby={result.error ? 'format-issue' : undefined}
           placeholder={json ? t('Paste JSON here…', 'JSON yapıştırın…') : mode === 'encode' ? t('Enter UTF-8 text…', 'UTF-8 metin girin…') : t('Paste Base64 here…', 'Base64 yapıştırın…')}
-          onChange={event => setSource(event.target.value)} />
+          onChange={editSource} onBlur={() => { typing.current = null }} />
       </div>
       <button className="btn" disabled={!valid} onClick={() => {
-        setSource(output)
-        setMode(inverse[mode])
+        history.update({ source: output, mode: inverse[mode] })
         input.current.focus()
       }}>
         <ArrowRightToLine size={15} />
@@ -188,7 +197,8 @@ export default function Formatter({ lang }) {
     </>
   )
   return (
-    <Workbench lang={lang} title={t('Output', 'Çıktı')} meta={(json ? 'JSON' : mode === 'encode' ? 'Base64' : 'UTF-8') + ' · ' + bytes + ' B'} controls={controls} toolbar={toolbar}>
+    <Workbench lang={lang} title={t('Output', 'Çıktı')} meta={(json ? 'JSON' : mode === 'encode' ? 'Base64' : 'UTF-8') + ' · ' + bytes + ' B'}
+      preview={{ kind: 'text', initial: 1 }} history={history} controls={controls} toolbar={toolbar}>
       {result.error ? (
         <div role="alert" id="format-issue" className="fmt-error">
           <AlertCircle size={22} />
@@ -198,7 +208,7 @@ export default function Formatter({ lang }) {
       ) : valid ? (
         <Output text={output} json={json} label={t('Output text', 'Çıktı metni')} />
       ) : (
-        <span className="muted text-sm">{t('Enter text to see the result.', 'Sonucu görmek için metin girin.')}</span>
+        <span className="zoom-empty muted text-sm">{t('Enter text to see the result.', 'Sonucu görmek için metin girin.')}</span>
       )}
     </Workbench>
   )

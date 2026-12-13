@@ -1,14 +1,5 @@
-.slicer-fit {
-  position: absolute;
-  inset: clamp(14px, 2.2vw, 32px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  container-type: size;
-}
-
-.slicer-sheet { position: relative; }
-.slicer-sheet canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.slicer-sheet { position: relative; width: 100%; height: 100%; }
+.slicer-sheet canvas { position: sticky; top: 0; left: 0; display: block; image-rendering: pixelated; }
 .slicer-sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; overflow: visible; }
 
 .slicer-preview {
@@ -26,13 +17,14 @@
 }
 .slicer-frame canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .slicer-transport { display: flex; flex-direction: column; gap: 10px; }
-.slicer-save { margin-left: auto; }
+.slicer-frame-actions { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.workbench .slicer-frame-actions input { width: 66px; }
 .slicer-export .btn { padding: 0 6px; gap: 6px; }
 @container (max-width: 385px) {
   .slicer-frame { width: 80px; height: 80px; }
-  .slicer-save.btn { width: 40px; font-size: 0; padding: 0; gap: 0; }
+  .slicer-frame-actions { width: 100%; justify-content: space-between; }
 }
 @container (max-width: 299px) {
   .slicer-frame { width: 62px; height: 62px; }
-  .slicer-transport .btn.icon-only { width: 32px; min-height: 36px; }
+  .slicer-preview { gap: 12px; }
 }

@@ -7,7 +7,7 @@ const pixels = [
 ]
 
 async function uploadSprite(page, slug) {
-  await page.goto('/tool/' + slug, { waitUntil: 'domcontentloaded' })
+  await page.goto('./tool/' + slug, { waitUntil: 'domcontentloaded' })
   const png = await page.evaluate(colors => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 2

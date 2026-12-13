@@ -1,34 +1,31 @@
 import NumberField from '../NumberField.jsx'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useHistory } from '../useHistory.js'
 import { Workbench, useImage } from '../Workbench.jsx'
-import { ImagePreview, PreviewSize, PngOutput, dimensions } from './imageTools.jsx'
+import { ImagePreview, PngOutput, dimensions } from './imageTools.jsx'
 import { rocket } from './imageDemos.js'
 
 export default function Scaler({ lang }) {
   const t = (en, tr) => lang === 'tr' ? tr : en
   const demo = useMemo(rocket, [])
   const image = useImage(demo, lang)
-  const [scale, setScale] = useState(8)
-  const [fit, setFit] = useState(false)
+  const history = useHistory({ scale: 8 })
+  const { scale } = history.value
+  const { source } = image
   const label = t('Scaled preview', 'Ölçekli önizleme')
 
   return (
-    <Workbench lang={lang} image={image} title={label} meta={dimensions(image.source, scale)}
-      className="checker"
-      toolbar={
-        <div className="image-line">
-          <span className="micro muted">{t('Nearest neighbor', 'En yakın komşu')}</span>
-          <PreviewSize fit={fit} setFit={setFit} t={t} />
-        </div>
-      }
+    <Workbench lang={lang} image={image} title={label} meta={dimensions(source, scale)}
+      className="checker" history={history}
+      preview={{ width: source && source.width * scale || 1, height: source && source.height * scale || 1, initial: 1 }}
       controls={<>
         <div className="field">
-          <NumberField label={t('Scale factor', 'Ölçek katsayısı')} value={scale}
-            onChange={setScale} max={128} unit="×" slider />
-          <div className="segmented image-options">
+          <NumberField lang={lang} label={t('Scale factor', 'Ölçek katsayısı')} value={scale}
+            onChange={(next, group) => history.update({ scale: next }, group)} max={128} unit="×" slider />
+          <div className="segmented image-options" role="group" aria-label={t('Scale presets', 'Hazır ölçekler')}>
             {[1, 2, 4, 8, 16].map(n => (
               <button key={n} aria-pressed={scale === n} className={scale === n ? 'active' : ''}
-                onClick={() => setScale(n)}>
+                onClick={() => history.update({ scale: n })}>
                 {n}×
               </button>
             ))}
@@ -41,7 +38,7 @@ export default function Scaler({ lang }) {
         <PngOutput image={image} scale={scale} suffix={scale + 'x'} t={t} />
       </>}
     >
-      <ImagePreview source={image.source} label={label} scale={scale} fit={fit} />
+      {view => <ImagePreview source={source} label={label} view={view} />}
     </Workbench>
   )
 }

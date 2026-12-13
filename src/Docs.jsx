@@ -7,6 +7,12 @@ export function Guide({ tool, lang }) {
   const tr = lang === 'tr'
   const guide = guides[tool.slug]?.[lang]
   if (!guide) return null
+  const shortcuts = [
+    ...guide.keys,
+    ['Ctrl / ⌘ + Z', tr ? 'Son düzenlemeyi geri al' : 'Undo the last edit'],
+    ['Ctrl / ⌘ + Shift + Z', tr ? 'Geri alınan düzenlemeyi yinele' : 'Redo the last undone edit'],
+    ['+ / − / 0', tr ? 'Odaktaki önizlemeyi yakınlaştır, uzaklaştır veya sıfırla' : 'Zoom in, out or reset the focused preview'],
+  ]
   return <article className="guide">
     <div className="instructions">
       <h2>{tr ? 'Nasıl kullanılır?' : 'How to use'}</h2>
@@ -20,10 +26,13 @@ export function Guide({ tool, lang }) {
     <section className="shortcuts">
       <h2>{tr ? 'Kısayollar' : 'Shortcuts'}</h2>
       <dl>
-        {guide.keys.map(([keys, action]) => <div key={keys}>
+        {shortcuts.map(([keys, action]) => <div key={keys}>
           <dt><kbd>{keys}</kbd></dt><dd>{action}</dd>
         </div>)}
       </dl>
+      <p className="gesture-note">{tr
+        ? 'Önizleme alanında iki parmağınızı açıp kapatın veya Ctrl tuşuna basarak fare tekerleğini kullanın. Büyütülen görünümü kaydırarak veya ok tuşlarıyla taşıyabilirsiniz.'
+        : 'Pinch in the preview or hold Ctrl while scrolling to zoom. Scroll or use the arrow keys to move around the enlarged view.'}</p>
     </section>
     <section className="questions">
       <h2>{tr ? 'Sık sorulan sorular' : 'FAQ'}</h2>

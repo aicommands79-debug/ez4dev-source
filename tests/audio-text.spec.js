@@ -13,7 +13,7 @@ async function download(page, filename, trigger) {
 }
 
 test('Play the synth, switch presets and save the adjusted sound as 8-bit mono WAV', async ({ page }) => {
-  await page.goto('/tool/retro-sfx')
+  await page.goto('./tool/retro-sfx')
   const duration = page.getByRole('slider', { name: 'Duration' })
   await duration.fill('1500')
   await button(page, 'Play').click()
@@ -49,7 +49,7 @@ test('Play the synth, switch presets and save the adjusted sound as 8-bit mono W
 })
 
 test('Format and minify JSON without rounding integers or changing escaped text', async ({ page }) => {
-  await page.goto('/tool/json-base64')
+  await page.goto('./tool/json-base64')
   const input = page.getByRole('textbox', { name: 'Input' })
   const output = page.getByLabel('Output text')
   const compact = '{"id":9007199254740993,"values":[true,"a : b, \\"quote\\""]}'
@@ -69,7 +69,7 @@ test('Format and minify JSON without rounding integers or changing escaped text'
 })
 
 test('Round-trip UTF-8 through Base64, save text and report malformed data', async ({ page }) => {
-  await page.goto('/tool/json-base64')
+  await page.goto('./tool/json-base64')
   const input = page.getByRole('textbox', { name: 'Input' })
   const output = page.getByLabel('Output text')
   const text = 'Türkçe 🎨\n雪'

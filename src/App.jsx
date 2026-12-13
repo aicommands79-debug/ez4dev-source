@@ -43,14 +43,14 @@ function Navbar({ lang, setLang, theme, setTheme }) {
   function dropdown(id, label) {
     const open = menu === id
     return <div className={'nav-section nav-' + id}>
-      <button className="nav-trigger" aria-expanded={open} aria-label={label}
+      <button className="nav-trigger" aria-expanded={open} aria-label={label} aria-controls={open ? `nav-${id}` : undefined}
         onClick={e => {
           trigger.current = e.currentTarget
           setMenu(open ? '' : id)
         }}>
         {id === 'mobile' ? (open ? <X size={20}/> : <Menu size={20}/>) : <>{label}<ChevronDown size={14}/></>}
       </button>
-      {open && <div className="dropdown" onClick={() => setMenu('')}>
+      {open && <div className="dropdown" id={`nav-${id}`} onClick={() => setMenu('')}>
         {id !== 'other' && tools.map(tool =>
           <Link key={tool.slug} to={'/tool/' + tool.slug}><span className="micro text-brand">{tool.id}</span>{tool[lang].title}</Link>)}
         {id !== 'tools' && <>
@@ -70,7 +70,7 @@ function Navbar({ lang, setLang, theme, setTheme }) {
       </nav>
       <div className="header-controls flex items-center ml-auto">
         <div className="languages" role="group" aria-label={tr ? 'Dil' : 'Language'}>
-          {['en','tr'].map(code => <button key={code} lang={code} aria-pressed={code === lang}
+          {['en','tr'].map(code => <button key={code} lang={code} title={code === 'en' ? 'English' : 'Türkçe'} aria-pressed={code === lang}
             onClick={() => setLang(code)}>{code.toUpperCase()}</button>)}
         </div>
         <button type="button" className="theme-button" onClick={() => setTheme(dark ? 'light' : 'dark')}
@@ -119,8 +119,17 @@ function Home({ lang }) {
   const tr = lang === 'tr'
   const [active, setActive] = useState(null)
 
-  return <main className="home frame">
-    <section className="stage">
+  useEffect(() => {
+    if (!active) return
+    function dismiss(event) {
+      if (event.key === 'Escape') setActive(null)
+    }
+    window.addEventListener('keydown', dismiss)
+    return () => window.removeEventListener('keydown', dismiss)
+  }, [active])
+
+  return <main className="home frame" id="main-content" tabIndex={-1}>
+    <section className="stage" onPointerLeave={event => { if (!event.relatedTarget?.closest?.('.tool-row')) setActive(null) }}>
       <div className="stage-body">
         <div className="stage-copy">
           <div className="intro-space" aria-hidden={!!active}><Introduction lang={lang}/></div>
@@ -146,14 +155,16 @@ function Home({ lang }) {
       <ol>
         {tools.map(tool => <li key={tool.slug}>
           <Link to={'/tool/' + tool.slug} className={'tool-row' + (active === tool ? ' inspecting' : '')}
+            aria-labelledby={`tool-${tool.id}-title`} aria-describedby={`tool-${tool.id}-description`}
             onPointerEnter={e => { if (e.pointerType !== 'touch') setActive(tool) }}
-            onPointerLeave={() => setActive(null)}
+            onPointerLeave={event => { if (!event.relatedTarget?.closest?.('.stage, .tool-row')) setActive(null) }}
             onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setActive(tool) }}
             onBlur={() => setActive(null)}>
             <PixelIcon code={tool.code} />
             <div className="row-content">
               <div className="row-code micro"><span>{tool.id}</span><span aria-hidden="true">//</span>{tool[lang].category}</div>
-              <h3>{tool[lang].title}</h3>
+              <h3 id={`tool-${tool.id}-title`}>{tool[lang].title}</h3>
+              <p id={`tool-${tool.id}-description`} className="sr-only">{tool[lang].description}</p>
             </div>
             <ArrowRight className="row-arrow" size={21} strokeWidth={1.65}/>
           </Link>
@@ -174,7 +185,7 @@ function ToolPage({lang}) {
   const tool = tools.find(entry => entry.slug === slug)
   if (!tool) return <OtherPage lang={lang} page="missing"/>
   const Tool = tool.component
-  return <main className="frame inner-page">
+  return <main className="frame inner-page" id="main-content" tabIndex={-1}>
     <Back lang={lang} />
     <div className="tool-heading flex items-center">
       <PixelIcon code={tool.code}/>
@@ -185,15 +196,15 @@ function ToolPage({lang}) {
     </div>
     {import.meta.env.SSR
       ? <div className="tool-loading"><p>{tool[lang].description}</p></div>
-      : <Suspense fallback={<div className="tool-loading" role="status">{lang === 'tr' ? 'Yükleniyor…' : 'Loading…'}</div>}>
-          <Tool key={slug} lang={lang}/>
+      : <Suspense key={slug} fallback={<div className="tool-loading" role="status">{lang === 'tr' ? 'Yükleniyor…' : 'Loading…'}</div>}>
+          <Tool lang={lang}/>
         </Suspense>}
     <Guide tool={tool} lang={lang} />
   </main>
 }
 
 function OtherPage({page, lang}) {
-  return <main className="frame inner-page">
+  return <main className="frame inner-page" id="main-content" tabIndex={-1}>
     <Back lang={lang}/>
     <InfoPage page={page} lang={lang}/>
   </main>
@@ -220,6 +231,7 @@ export default function App({initialLang = 'en', initialTheme = 'light'}) {
   const [lang, setLanguage] = useState(initialLang)
   const [theme, setTheme] = useState(initialTheme)
   const {pathname} = useLocation()
+  const previousPath = useRef(pathname)
   useLayoutEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dataset.theme = theme
@@ -229,7 +241,13 @@ export default function App({initialLang = 'en', initialTheme = 'light'}) {
     } catch { /* Browser storage is optional. */ }
   }, [lang, theme])
 
-  useLayoutEffect(() => { window.scrollTo(0,0) }, [pathname])
+  useLayoutEffect(() => {
+    if (previousPath.current !== pathname) {
+      document.getElementById('main-content')?.focus({ preventScroll: true })
+      previousPath.current = pathname
+    }
+    window.scrollTo(0,0)
+  }, [pathname])
   useEffect(() => {
     const {title, description} = metadata(pathname, lang)
     document.title = title + ' — ez4dev'
@@ -237,6 +255,7 @@ export default function App({initialLang = 'en', initialTheme = 'light'}) {
   }, [pathname, lang])
 
   return <>
+    <a className="skip-link" href="#main-content">{lang === 'tr' ? 'Ana içeriğe geç' : 'Skip to main content'}</a>
     <Navbar lang={lang} setLang={setLanguage} theme={theme} setTheme={setTheme}/>
     <Routes>
       <Route index element={<Home lang={lang}/>}/>

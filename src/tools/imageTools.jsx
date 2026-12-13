@@ -6,8 +6,8 @@ import './imageTools.css'
 export function useImageKeys(actions) {
   useEffect(() => {
     function keydown(event) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
-      if (event.target.closest('input:not([type=range],[type=checkbox]), select, textarea, [contenteditable]')) return
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+      if (!event.target.closest?.('.workbench') || event.target.closest('input, select, textarea, [contenteditable]')) return
       const key = event.key.toLowerCase()
       if (Object.hasOwn(actions, key)) {
         event.preventDefault()
@@ -24,13 +24,17 @@ export function dimensions(source, multiplier = 1) {
   return source.width * multiplier + ' × ' + source.height * multiplier + ' px'
 }
 
-function draw(context, source, columns, rows, width, height, guides = false) {
+function draw(context, source, columns, rows, width, height, guides = false, view) {
   context.imageSmoothingEnabled = false
+  const left = view ? Math.max(0, Math.floor(view.left * columns / width) - 1) : 0
+  const top = view ? Math.max(0, Math.floor(view.top * rows / height) - 1) : 0
+  const right = view ? Math.min(columns, Math.ceil((view.left + view.width) * columns / width) + 1) : columns
+  const bottom = view ? Math.min(rows, Math.ceil((view.top + view.height) * rows / height) + 1) : rows
   // Align adjacent edges to the same pixel, even at fractional display zoom.
-  for (let row = 0; row < rows; row++) {
+  for (let row = top; row < bottom; row++) {
     const y = Math.round(row * height / rows)
     const h = Math.round((row + 1) * height / rows) - y
-    for (let col = 0; col < columns; col++) {
+    for (let col = left; col < right; col++) {
       const x = Math.round(col * width / columns)
       const w = Math.round((col + 1) * width / columns) - x
       if (w && h) context.drawImage(source, x, y, w, h)
@@ -57,72 +61,25 @@ function draw(context, source, columns, rows, width, height, guides = false) {
 }
 
 // Render only the visible rectangle. A full-size bitmap is needed only during export.
-export function ImagePreview({ source, columns = 1, rows = 1, scale = 1, fit = true, guides, label }) {
-  const scroll = useRef(null)
+export function ImagePreview({ source, columns = 1, rows = 1, guides, label, view }) {
   const canvas = useRef(null)
+  const { left, top, width, height, stageWidth, stageHeight } = view
+  const visibleWidth = Math.max(1, Math.min(width, stageWidth))
+  const visibleHeight = Math.max(1, Math.min(height, stageHeight))
 
   useLayoutEffect(() => {
-    if (!source) return
-    const frame = scroll.current
-    const surface = canvas.current
-    const stage = surface.parentElement
-    let width, height
+    const context = canvas.current.getContext('2d')
+    if (!context || !source) return
+    context.setTransform(1, 0, 0, 1, 0, 0)
+    context.clearRect(0, 0, visibleWidth, visibleHeight)
+    context.setLineDash([])
+    context.translate(-Math.round(left), -Math.round(top))
+    draw(context, source, columns, rows, stageWidth, stageHeight, guides, {
+      left, top, width: visibleWidth, height: visibleHeight,
+    })
+  }, [source, columns, rows, guides, left, top, stageWidth, stageHeight, visibleWidth, visibleHeight])
 
-    function render() {
-      surface.width = Math.min(frame.clientWidth, width)
-      surface.height = Math.min(frame.clientHeight, height)
-      const context = surface.getContext('2d')
-      context.translate(-Math.round(frame.scrollLeft), -Math.round(frame.scrollTop))
-      draw(context, source, columns, rows, width, height, guides)
-    }
-
-    function resize() {
-      const w = source.width * columns * scale
-      const h = source.height * rows * scale
-      const zoom = fit ? Math.min(frame.clientWidth / w, frame.clientHeight / h) : 1
-      width = Math.max(1, Math.floor(w * zoom))
-      height = Math.max(1, Math.floor(h * zoom))
-      stage.style.width = width + 'px'
-      stage.style.height = height + 'px'
-      render()
-    }
-
-    const observer = new ResizeObserver(resize)
-    observer.observe(frame)
-    frame.addEventListener('scroll', render)
-    resize()
-    return () => {
-      observer.disconnect()
-      frame.removeEventListener('scroll', render)
-    }
-  }, [source, columns, rows, scale, fit, guides])
-
-  useLayoutEffect(() => {
-    const frame = scroll.current
-    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
-    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2
-  }, [source, columns, rows, scale, fit])
-
-  return (
-    <div ref={scroll} className="image-scroll">
-      <div className="image-stage">
-        <canvas ref={canvas} role="img" aria-label={label} />
-      </div>
-    </div>
-  )
-}
-
-export function PreviewSize({ fit, setFit, t }) {
-  return (
-    <div className="segmented" role="group" aria-label={t('Preview size', 'Önizleme boyutu')}>
-      <button aria-pressed={fit} className={fit ? 'active' : ''} onClick={() => setFit(true)}>
-        {t('Fit', 'Sığdır')}
-      </button>
-      <button aria-pressed={!fit} className={!fit ? 'active' : ''} onClick={() => setFit(false)}>
-        100%
-      </button>
-    </div>
-  )
+  return <canvas ref={canvas} role="img" aria-label={label} width={visibleWidth} height={visibleHeight} />
 }
 
 export function PngOutput({ image, columns = 1, rows = 1, scale = 1, suffix, t }) {
@@ -145,7 +102,6 @@ export function PngOutput({ image, columns = 1, rows = 1, scale = 1, suffix, t }
       output.height = height
       draw(output.getContext('2d'), source, columns, rows, width, height)
       const blob = await canvasBlob(output)
-      if (!blob) throw new Error('PNG encoding failed')
       download(blob, image.name + '-' + suffix + '.png')
     } catch {
       setError(true)

@@ -1,25 +1,22 @@
 .fmt-output {
   --literal: color-mix(in srgb, var(--green), var(--ink) 50%);
-  position: absolute;
-  inset: 0;
-  overflow: auto;
-  padding: 22px;
+  padding: 1.4em;
   margin: 0;
   color: var(--ink);
   background: var(--surface);
-  font: 13px/1.85 var(--mono);
+  font: calc(0.875rem * var(--preview-zoom, 1))/1.75 var(--mono);
   tab-size: 4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.fmt-output.fmt-numbered { padding-left: 72px; }
+.fmt-output.fmt-numbered { padding-left: 4.5em; }
 .fmt-line::before {
   content: attr(data-index);
   color: var(--muted);
   position: absolute;
-  left: 22px;
-  width: 34px;
-  padding-right: 10px;
+  left: 0.5em;
+  width: 3.1em;
+  padding-right: 0.6em;
   border-right: 1px solid var(--line);
   height: 1lh;
   user-select: none;
@@ -65,7 +62,7 @@ textarea.fmt-input {
 }
 .fmt-error svg { color: var(--brand); }
 @media (max-width: 540px) {
-  .fmt-output { padding: 12px; font-size: 12px; }
-  .fmt-output.fmt-numbered { padding-left: 48px; }
-  .fmt-line::before { left: 12px; width: 28px; padding-right: 6px; }
+  .fmt-output { padding: 0.9em; }
+  .fmt-output.fmt-numbered { padding-left: 3.6em; }
+  .fmt-line::before { left: 0.3em; width: 2.7em; padding-right: 0.45em; }
 }

@@ -18,7 +18,7 @@ async function selectFirstFrame(page) {
 }
 
 test('slicer previews the selected frame, steps, plays and exports PNG, ZIP and timed GIF', async ({ page }) => {
-  await page.goto('/tool/sprite-slicer')
+  await page.goto('./tool/sprite-slicer')
   const indicator = page.locator('.slicer-transport .micro')
   await selectFirstFrame(page)
   await expect(indicator).toHaveText('Frame 01 / 08')
@@ -56,7 +56,7 @@ test('slicer previews the selected frame, steps, plays and exports PNG, ZIP and 
 })
 
 test('slicer respects margins, gutters and transparency, and blocks invalid exports', async ({ page }) => {
-  await page.goto('/tool/sprite-slicer')
+  await page.goto('./tool/sprite-slicer')
   const source = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 10

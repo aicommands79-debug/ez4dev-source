@@ -13,10 +13,13 @@
 .instructions li { display: flex; align-items: baseline; gap: 16px; margin-top: 14px; }
 .shortcuts dl div { display: flex; align-items: baseline; gap: 14px; font-size: 14px; padding: 8px 0; }
 .shortcuts kbd {
-  font: 500 12px var(--mono); white-space: nowrap;
+  font: 500 12px/1.6 var(--mono);
   color: var(--ink); border-radius: 4px; border: 1px solid var(--line);
   background: var(--surface); padding: 3px 6px;
 }
+.shortcuts dt { flex: 0 1 auto; min-width: 64px; }
+.shortcuts dd { flex: 1; min-width: 0; }
+.gesture-note { margin-top: 14px; font-size: .9em; }
 .questions { grid-column: 1 / -1; }
 .questions details { border-top: 1px solid var(--line); }
 .questions details:last-child { border-bottom: 1px solid var(--line); }

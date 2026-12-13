@@ -2,6 +2,7 @@ import NumberField from '../NumberField.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpFromLine, Coins, Download, Flame, Play, RotateCcw, Square, Zap } from 'lucide-react'
 import { Workbench, download } from '../Workbench.jsx'
+import { useHistory } from '../useHistory.js'
 import { presets, sampleRate, synthesize, wavFile } from './retro.js'
 import './audio.css'
 
@@ -18,7 +19,7 @@ const waves = [
   ['noise', 'Noise', 'Gürültü', 'M1 10L3 5L5 12L8 2L10 10L12 6L14 14L17 4L19 12L21 3L23 8'],
 ]
 
-function Waveform({ samples, playing, duration }) {
+function Waveform({ samples, playing, duration, label }) {
   // Keep peaks when reducing the sample buffer to the width of the plot.
   const path = useMemo(() => {
     const width = 1400
@@ -36,7 +37,7 @@ function Waveform({ samples, playing, duration }) {
     return data
   }, [samples])
   return (
-    <div className="sfx-plot" aria-hidden="true">
+    <div className="sfx-plot" role="img" aria-label={label}>
       <div className="sfx-chart">
         <svg width="100%" height="100%" viewBox="0 0 1400 256" preserveAspectRatio="none">
           {Array.from({ length: 15 }, (_, i) => (
@@ -58,8 +59,9 @@ function Waveform({ samples, playing, duration }) {
 
 export default function Audio({ lang }) {
   const t = (en, tr) => lang === 'tr' ? tr : en
-  const [preset, setPreset] = useState('jump')
-  const [config, setConfig] = useState(presets.jump)
+  const history = useHistory({ preset: 'jump', ...presets.jump })
+  const config = history.value
+  const { preset } = config
   const [playing, setPlaying] = useState(0)
   const [failed, setFailed] = useState(false)
   const context = useRef(null)
@@ -118,14 +120,13 @@ export default function Audio({ lang }) {
   }
 
   function selectPreset(name) {
-    setPreset(name)
-    setConfig(presets[name])
+    history.update({ preset: name, ...presets[name] })
     play(synthesize(name, presets[name]))
   }
 
-  function adjust(settings) {
+  function adjust(settings, group) {
     stop()
-    setConfig({ ...config, ...settings })
+    history.update(settings, group)
   }
 
   function toggle() {
@@ -135,8 +136,8 @@ export default function Audio({ lang }) {
 
   useEffect(() => {
     function onKey(event) {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
-      if (event.target.closest('textarea, select, summary, [contenteditable], input:not([type=range])')) return
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      if (!event.target.closest?.('.workbench') || event.target.closest('textarea, select, summary, [contenteditable], input')) return
       if (event.code === 'Space') {
         if (event.target.closest('button:focus-visible, a:focus-visible')) return
         event.preventDefault()
@@ -154,7 +155,7 @@ export default function Audio({ lang }) {
     <>
       <div className="field">
         <span className="label">{t('Preset', 'Hazır efekt')}</span>
-        <div className="sfx-presets">
+        <div className="sfx-presets" role="group" aria-label={t('Sound presets', 'Hazır sesler')}>
           {effects.map(([name, en, tr, Icon], i) => (
             <button key={name} className={'btn' + (preset === name ? ' active' : '')} aria-pressed={preset === name} onClick={() => selectPreset(name)}>
               <Icon size={16} /> {t(en, tr)} <span className="micro" aria-hidden="true">{i + 1}</span>
@@ -164,7 +165,7 @@ export default function Audio({ lang }) {
       </div>
       <div className="field">
         <span className="label">{t('Waveform', 'Dalga biçimi')}</span>
-        <div className="segmented sfx-waves">
+        <div className="segmented sfx-waves" role="group" aria-label={t('Waveform', 'Dalga biçimi')}>
           {waves.map(([wave, en, tr, line]) => (
             <button key={wave} className={config.wave === wave ? 'active' : ''} aria-pressed={config.wave === wave} onClick={() => adjust({ wave })}>
               <svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16">
@@ -180,8 +181,8 @@ export default function Audio({ lang }) {
         ['duration', t('Duration', 'Süre'), 40, 1500, ' ms'],
         ['volume', t('Volume', 'Ses düzeyi'), 0, 100, '%'],
       ].map(([key, label, min, max, unit]) => (
-        <NumberField key={key} label={label} min={min} max={max} unit={unit.trim()} slider
-          value={config[key]} onChange={next => adjust({ [key]: next })} />
+        <NumberField key={key} lang={lang} label={label} min={min} max={max} unit={unit.trim()} slider
+          value={config[key]} onChange={(next, group) => adjust({ [key]: next }, group)} />
       ))}
       <div className="flex gap-2 mt-auto">
         <button className="btn" onClick={() => adjust(presets[preset])}>
@@ -205,8 +206,10 @@ export default function Audio({ lang }) {
     </>
   )
   return (
-    <Workbench lang={lang} title={t('Waveform preview', 'Dalga önizlemesi')} meta="44.1 kHz · 8-bit PCM · Mono" controls={controls} toolbar={toolbar}>
-      <Waveform samples={samples} playing={playing} duration={config.duration} />
+    <Workbench lang={lang} title={t('Waveform preview', 'Dalga önizlemesi')} meta="44.1 kHz · 8-bit PCM · Mono"
+      history={history} onHistoryChange={stop} preview={{ kind: 'waveform' }} controls={controls} toolbar={toolbar}>
+      <Waveform samples={samples} playing={playing} duration={config.duration}
+        label={t(`Waveform of a ${config.duration} ms sound`, `${config.duration} ms sesin dalga biçimi`)} />
     </Workbench>
   )
 }
